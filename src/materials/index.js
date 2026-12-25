@@ -505,6 +505,14 @@ export function createSurfaceMaterials({ renderer, look = null }) {
     m.userData.surfaceOpts = { ...RECIPES[v.of].shader, ...v.shader };
     mats[key] = m;
   }
+  // 1인칭 총과 손 (src/look/gun.js 가 메시에 붙인다). 셰이더 패치는 CSM 뒤 applyGunShader
+  const lookGun = {};
+  for (const [key, v] of Object.entries(look?.gunMaterials ?? {})) {
+    const tex = packer.pack(`GUN_${key}`, look.photo.sets[v.photo.set], v.photo);
+    const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1.0, metalness: v.metal, map: tex.map, normalMap: tex.normalMap, roughnessMap: tex.ormMap });
+    m.name = `GUN_${key}`; m.userData.albedoLum = tex.albedoLum; m.userData.gun = v;
+    lookGun[key] = m;
+  }
   packer?.dispose(look.photo);
   // 곡면 기와 인스턴스용 UV 매핑 변형 — 텍스처 공유, 셰이더 무패치(원통 UV 그대로)
   {
@@ -522,7 +530,7 @@ export function createSurfaceMaterials({ renderer, look = null }) {
   // 별도 합성기를 만들면 WebGL 자원과 부팅 비용이 두 벌이 된다. synth.dispose() 앞이어야 한다.
   const viewmodel = createViewmodelMaterials({ synth });
   synth.dispose();
-  return { mats, matOf: SURFACE_MAT, viewmodel, synth: { ms: +synth.totalMs.toFixed(0), breakdown: synth.breakdown } };
+  return { mats, matOf: SURFACE_MAT, viewmodel, lookGun, synth: { ms: +synth.totalMs.toFixed(0), breakdown: synth.breakdown } };
 }
 
 /** CSM 패치(pipeline.patchScene) 이후 호출 — 표면 셰이더 모드 적용 */

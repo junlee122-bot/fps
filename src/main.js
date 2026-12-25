@@ -43,6 +43,7 @@ import { HanjiState } from './materials/hanji.js';
 import { HanjiOccluders } from './materials/hanji-occluders.js';
 import { FxSystem } from './fx/index.js';
 import { loadLook, dressWorld } from './look/index.js';
+import { dressViewmodel, applyGunShader } from './look/gun.js';
 import { SHOTS, SHOTS_BY_NAME, DEFAULT_VIEW } from '../tools/shots.js';
 
 const params = new URLSearchParams(location.search);
@@ -132,6 +133,8 @@ const viewmodelMaterials = surfaceMaterials.viewmodel; // materials 가 같은 �
     throw new Error(`뷰모델 재질 미사용분: ${Object.keys(viewmodelMaterials).filter((k) => !swapped.has(k))}`);
   }
 }
+const lookGun = look ? dressViewmodel({ look, viewmodel, camera, mats: surfaceMaterials.lookGun, adsOf: () => fire.current.adsBlend }) : null;
+if (lookGun) pipeline.beforeRender.push(lookGun.update);
 
 // HANJI 판 등록: 가시 판(_hanji) ↔ 콜라이더(_hanji_col) 쌍의 가시 쪽
 const hanjiPanes = new Map();
@@ -339,6 +342,7 @@ finalizeSurfaceShaders({ ...surfaceMaterials.mats, FX_DEBRIS_TILE: debrisMateria
   opacityApplier.syncPaneUniforms();
   opacityApplier.assertSynced(scene); // 기본값이 남아 있으면 부팅을 실패시킨다 (조용한 렌더 오류 금지)
 }
+if (look) { for (const m of Object.values(surfaceMaterials.lookGun)) applyGunShader(m); window.__look = { fire, viewmodel, camera }; } // CSM 패치 뒤 (시험 룩 전용)
 window.__materials = surfaceMaterials.synth; // { ms, breakdown } — 부팅 분해 계측 (profile 편입)
 window.__bootPhases = bootPhases; // 부팅 단계별 ms (렌더러·합성·월드·프리웜·웜렌더) — clock.markBootDone 직전까지
 fx.prewarmSpawn(camera); // fx 머티리얼 전 종 컴파일 보증 (P2B §6)

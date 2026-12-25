@@ -89,7 +89,12 @@
 | `photo/clay_*.webp` | 흙벽, 앙토 | https://polyhaven.com/a/patterned_clay_plaster | Amal Kumar | CC0 1.0 | 가능 | 1024² × 3장 |
 | `photo/tile_*.webp` | 기와 표면(무늬만, 모양은 우리 기하) | https://polyhaven.com/a/concrete_floor_worn_001 | Dimitrios Savva, Rico Cilliers | CC0 1.0 | 가능 | 512² × 3장 |
 | `photo/thatch_*.webp` | 초가 | https://polyhaven.com/a/thatch_roof_angled | Dimitrios Savva, Rob Tuytel | CC0 1.0 | 가능 | 512² × 3장 |
+| `photo/leather_*.webp` | 1인칭 장갑 | https://polyhaven.com/a/fabric_leather_02 | Rob Tuytel | CC0 1.0 | 가능 | 512² × 3장 |
+| `photo/linen_*.webp` | 1인칭 소매, 토시 | https://polyhaven.com/a/rough_linen | Rico Cilliers, colormass | CC0 1.0 | 가능 | 512² × 3장 |
+| `photo/lacquer_*.webp` | 총의 옻칠 나무 | https://polyhaven.com/a/wood_table_001 | Dimitrios Savva, Rico Cilliers | CC0 1.0 | 가능 | 1024² × 3장 |
 | `photo/sky.webp` | 낮 하늘(위 반구). 태양 원반은 눌러 지움 | https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky | Greg Zaal, Jarod Guest | CC0 1.0 | 가능 | 4096×1024 |
 
 가공은 `src/materials/photo/_prepare.py` 로 재생성할 수 있다(원본 SHA-256 앞 16자리는 `photo/manifest.js`). 색은 원본을 그대로 쓰지 않고
 평균색으로 나눈 무늬만 가져와 우리 목표 알베도를 곱한다(`src/materials/photo.js`). 합계 약 4.3 MB.
+
+1인칭 카빈과 손(`src/look/gun/carbine.bin`)은 `gun/_build.mjs` 가 코드로 만든 것이라 외부 소재가 없다. 삼각형: 총 약 12,000(상한 15,000 이내), 두 팔 약 12,000(팔 상한은 대장에 아직 없다).

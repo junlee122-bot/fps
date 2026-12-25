@@ -7,6 +7,7 @@
  */
 import { loadPhotoSet } from '../materials/photo.js';
 import { TRIAL1 } from './trial1.js';
+import { loadGun } from './gun.js';
 
 const LOOKS = { trial1: TRIAL1 };
 
@@ -14,8 +15,9 @@ export async function loadLook(id) {
   if (!id) return null;
   const def = LOOKS[id];
   if (!def) throw new Error(`모르는 룩: ${id} (있는 것: ${Object.keys(LOOKS).join(', ')})`);
-  const names = new Set([...Object.values(def.materials), ...Object.values(def.variants)].map((m) => m.photo?.set).filter(Boolean));
-  return { ...def, id, photo: await loadPhotoSet([...names]) };
+  const names = new Set([...Object.values(def.materials), ...Object.values(def.variants), ...Object.values(def.gunMaterials)].map((m) => m.photo?.set).filter(Boolean));
+  const [photo, gun] = await Promise.all([loadPhotoSet([...names]), loadGun()]);
+  return { ...def, id, photo, gun };
 }
 
 /** 월드를 지은 뒤 이름 규칙으로 룩 전용 재질을 입힌다. 같은 표면 태그끼리만 바꾼다 */

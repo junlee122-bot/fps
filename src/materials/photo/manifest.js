@@ -220,6 +220,71 @@ export default {
     "arm": "c953702de5afbae4",
     "disp": "18f570a72ab51084"
    }
+  },
+  "leather": {
+   "asset": "fabric_leather_02",
+   "url": "https://polyhaven.com/a/fabric_leather_02",
+   "authors": [
+    "Rob Tuytel"
+   ],
+   "tileM": 0.5,
+   "size": 512,
+   "crop": null,
+   "meanLinear": [
+    0.22074,
+    0.0773,
+    0.01104
+   ],
+   "sha256": {
+    "diff": "97ba9480c7619efc",
+    "nor_gl": "2652ece55bd2780b",
+    "arm": "f382e758ffe89872",
+    "disp": "02d94f7c045ab1a5"
+   }
+  },
+  "linen": {
+   "asset": "rough_linen",
+   "url": "https://polyhaven.com/a/rough_linen",
+   "authors": [
+    "Rico Cilliers",
+    "colormass"
+   ],
+   "tileM": 0.27,
+   "size": 512,
+   "crop": null,
+   "meanLinear": [
+    0.28461,
+    0.40758,
+    0.6134
+   ],
+   "sha256": {
+    "diff": "04897d7611d7390d",
+    "nor_gl": "e2402166d1a489f7",
+    "arm": "e1ca6b51ed628340",
+    "disp": "38b1cd43b45e5ef0"
+   }
+  },
+  "lacquer": {
+   "asset": "wood_table_001",
+   "url": "https://polyhaven.com/a/wood_table_001",
+   "authors": [
+    "Dimitrios Savva",
+    "Rico Cilliers"
+   ],
+   "tileM": 1.5,
+   "size": 1024,
+   "crop": null,
+   "meanLinear": [
+    0.05019,
+    0.01093,
+    0.00353
+   ],
+   "sha256": {
+    "diff": "460dd08d240f4a1f",
+    "nor_gl": "9bf7ddf5721e225c",
+    "arm": "29d3f34a7c2c213e",
+    "disp": "c89e5e29620cb784"
+   }
   }
  },
  "sky": {

@@ -32,6 +32,9 @@ SETS = {
     'plaster': ('grey_plaster_03', 1024, 1.6, None),
     'clay':    ('patterned_clay_plaster', 1024, 2.0, None),
     'tile':    ('concrete_floor_worn_001', 512, 1.2, None),
+    'leather': ('fabric_leather_02', 512, 0.5, None),
+    'linen':   ('rough_linen', 512, 0.27, None),
+    'lacquer': ('wood_table_001', 1024, 1.5, None),
     'thatch':  ('thatch_roof_angled', 512, 0.9, None),
 }
 SKY = 'kloofendal_48d_partly_cloudy_puresky'

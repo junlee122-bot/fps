@@ -50,6 +50,22 @@ export const TRIAL1 = Object.freeze({
     [/^wall_g_/, 'GRANITE_WALL'],
     [/_kidan$|_step\d?$|_plinth$|^gate_jamb|^pond_rim|_jukdam$|^well$|_agungi$/, 'GRANITE_BLOCK'],
   ],
+  /** 1인칭 총과 손 (gun/_build.mjs 가 만든 묶음별). metal 금속성, wear 모서리 마모색 */
+  gunMaterials: {
+    STEEL: { photo: { set: 'tile', lum: 0.055, tint: lin(0x3c3f43), contrast: 1.8, chroma: 0.5, rough: 0.78, normal: 1.0 }, metal: 0.75, wear: { color: C(0x9a9c9e), rough: 0.32, metal: 1.0 } },
+    BRIGHT: { photo: { set: 'tile', lum: 0.30, tint: lin(0x9a9a98), contrast: 1.6, chroma: 0.5, rough: 0.62, normal: 0.8 }, metal: 0.95, wear: null },
+    POLY: { photo: { set: 'tile', lum: 0.045, tint: lin(0x35373a), contrast: 1.5, chroma: 0.5, rough: 1.15, normal: 0.8 }, metal: 0.0, wear: { color: C(0x6b6d70), rough: 0.6, metal: 0.0 } },
+    // 옻칠: 붉은 기가 도는 짙은 밤색, 매끈하다
+    WOOD: { photo: { set: 'lacquer', lum: 0.045, tint: lin(0x6a2a1a), contrast: 1.0, chroma: 0.9, rough: 0.62, normal: 0.7 }, metal: 0.0, wear: { color: C(0x7d5434), rough: 0.6, metal: 0.0 } },
+    BRASS: { photo: { set: 'tile', lum: 0.40, tint: lin(0xc09a52), contrast: 1.7, chroma: 1.0, rough: 0.62, normal: 0.8 }, metal: 1.0, wear: { color: C(0xe6c987), rough: 0.25, metal: 1.0 } },
+    LEATHER: { photo: { set: 'leather', lum: 0.026, tint: lin(0x3d322b), contrast: 1.2, chroma: 0.7, rough: 0.95, normal: 1.6 }, metal: 0.0, wear: null },
+    // 무명 소매. 보조색 = 쪽빛 토시
+    CLOTH: { photo: { set: 'linen', lum: 0.50, tint: lin(0xd8d0c0), contrast: 1.3, chroma: 0.6, rough: 1.2, normal: 1.4 }, metal: 0.0, wear: null, alt: C(0x26344a) },
+  },
+  /** 총을 보는 화각(도). 월드 화각(70)으로 그리면 코앞의 총이 늘어나 보인다 */
+  gunFov: 54,
+  /** 허리 자세에서 더하는 위치 (m). 조준 자세에는 0 */
+  gunHip: [-0.035, 0.030, -0.03],
   sky: {
     /** 하늘 산란광 / 태양 직사광(수평면) 비: 맑은 낮 0.2, 구름 낀 낮 0.5 안팎. 그늘이 읽히는 쪽으로 잡았다 */
     /** 하늘 사진의 어두운 천정을 들어 올리는 지수 (1 = 원본). 고도 1.5km 남아공의 짙은 하늘을 한국 하늘 쪽으로 옮긴다 */
