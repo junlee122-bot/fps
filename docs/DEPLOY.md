@@ -14,8 +14,13 @@ DEPLOY_BASE=/fps/ npm run build   # GitHub Pages 등 하위 경로 호스팅
 npm run preview       # dist/ 를 로컬에서 확인
 ```
 `vite.config.js` — 빌드 시에만 HTML 변환: import map 제거(번들이 three 포함), 배너·`noindex` 삽입. `build.target: es2022`(main.js 의 top-level await).
-`src/main.js` 가 `../tools/shots.js` 를 정적 import 하므로 샷 정의도 번들에 들어간다. 에셋 파일 0개(PATCH-010-A 캐릭터 에셋이 들어오면 `public/` 또는
-import 경로로 포함 — 그때 갱신).
+`src/main.js` 가 `../tools/shots.js` 를 정적 import 하므로 샷 정의도 번들에 들어간다. 에셋은 두 갈래로 실린다.
+- 파일 하나를 가리키는 `new URL('./x/이름.확장자', import.meta.url)` 는 vite 가 찾아 싣는다 (소리, 사진 재질, 구운 빛, 소품 모델).
+- 폴더째 가리키는 `new URL('./chars/', import.meta.url)` 는 `vite.config.js` 의 `assetDirs()` 가 폴더의 파일을 전부 `assets/look-<해시>/` 에 싣는다
+  (인물과 무기). 빠진 것이 없는지는 `test/dist-look.test.mjs` 가 본다.
+
+시험 룩은 주소에 `?look=trial1` 을 붙일 때만 받는다. 안 붙이면 기본 게임 그대로이고 룩 파일을 내려받지 않는다. 발주자가 Tripo 로 만든 인물과 무기를
+배포판에 넣는 것을 승인했다(2026-12-25, `docs/ASSET-LICENSES.md`).
 
 ## 2. Vercel (우선)
 발주자 계정. GitHub 리포 `junlee122-bot/fps` 를 Vercel 프로젝트로 import 하면 `vercel.json`(framework vite, `npm run build`, `dist`) 대로 빌드된다.
@@ -57,3 +62,9 @@ node tools/imagediff.mjs baseline/<현재 라운드> tmp/prod_baseline          
   > **동일성 증명은 측정한 해상도에서만 유효하다.**
 
 - [ ] Vercel import — 발주자 계정 작업(이 세션에서 하지 않는다).
+
+## 상태 (2026-12-25) — 시험 룩 포함 빌드 확인
+
+- [x] `DEPLOY_BASE=/fps/` 로 빌드해 하위 경로에서 띄웠다. 기본 게임, `?look=trial1`, `?look=trial1&map=pimat&mood=night` 셋 다 부팅했고 페이지 오류와
+  빠진 파일이 없었다(원래 없던 `/favicon.ico` 404 제외). `dist/` 는 약 44 MB 이고 대부분 룩을 켤 때만 받는다.
+- [ ] 게이트 사슬 전체는 이 상태에서 아직 돌리지 않았다. 배포 브랜치로 올리는 것은 그다음이다.

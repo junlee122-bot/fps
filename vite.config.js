@@ -7,6 +7,9 @@
 //
 //   npm run build                      → dist/  (base '/', Vercel)
 //   DEPLOY_BASE=/fps/ npm run build    → GitHub Pages 등 하위 경로 호스팅
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
+import { basename, dirname, extname, join } from 'node:path';
 import { defineConfig } from 'vite';
 
 const BANNER_TEXT = '플레이·확인용 빌드. 게이트 대상 아님';
@@ -29,9 +32,44 @@ function deployHtml() {
   };
 }
 
+/**
+ * 폴더째 가리키는 에셋 주소 `new URL('./chars/', import.meta.url)` 를 배포본에서도 살린다 (src/look/chars.js, arms.js).
+ * vite 는 파일 하나를 가리키는 리터럴만 찾아 싣기 때문에, 파일 이름이 JSON 안에 있는 폴더는 통째로 빠지고 404 가 난다.
+ * 폴더의 파일을 전부 dist/assets/<윗폴더>-<내용 해시>/<폴더>/ 에 싣고 주소를 그쪽으로 바꾼다. JSON 이 옆 폴더(`../arms/x.glb`)를 가리키기도 해서
+ * 폴더끼리의 자리를 지킨다. `_` 로 시작하는 것과 .js/.mjs 는 만드는 도구라 뺀다.
+ */
+function assetDirs() {
+  const parents = new Map(), dirs = new Map();
+  const filesIn = (dir) => readdirSync(dir, { withFileTypes: true }).filter((f) => f.isFile() && !f.name.startsWith('_') && !['.js', '.mjs'].includes(extname(f.name))).map((f) => f.name).sort();
+  const homeOf = (parent) => {
+    if (!parents.has(parent)) {
+      const h = createHash('sha256');
+      for (const d of readdirSync(parent, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort()) for (const f of filesIn(join(parent, d))) h.update(`${d}/${f}`).update(readFileSync(join(parent, d, f)));
+      parents.set(parent, `assets/${basename(parent)}-${h.digest('hex').slice(0, 8)}`);
+    }
+    return parents.get(parent);
+  };
+  return {
+    name: 'joseon-cqb-asset-dirs',
+    apply: 'build',
+    enforce: 'pre',
+    transform(code, id) {
+      if (!/\/src\/.*\.js$/.test(id) || !code.includes('import.meta.url')) return null;
+      const out = code.replace(/new URL\('\.\/([\w-]+)\/', import\.meta\.url\)/g, (_, name) => {
+        const parent = dirname(id), to = `${homeOf(parent)}/${name}`; dirs.set(join(parent, name), to);
+        return `new URL(import.meta.env.BASE_URL + ${JSON.stringify(`${to}/`)}, location.href)`;
+      });
+      return out === code ? null : { code: out, map: null };
+    },
+    generateBundle() {
+      for (const [dir, to] of dirs) for (const f of filesIn(dir)) this.emitFile({ type: 'asset', fileName: `${to}/${f}`, source: readFileSync(join(dir, f)) });
+    },
+  };
+}
+
 export default defineConfig({
   base: process.env.DEPLOY_BASE ?? '/',
-  plugins: [deployHtml()],
+  plugins: [deployHtml(), assetDirs()],
   build: {
     target: 'es2022',          // src/main.js 는 top-level await 를 쓴다
     sourcemap: false,
