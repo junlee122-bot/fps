@@ -1,6 +1,6 @@
 /**
  * src/look/gi/_bake.mjs: 마당의 간접광을 구워 3차원 격자에 담는다 (look/trial1). 게임은 결과(<때>.bin)만 읽는다.
- *   node src/look/gi/_bake.mjs [day,night]
+ *   node src/look/gi/_bake.mjs [day,night] [지도]   지도를 주면 <지도>_<때>.bin (maps.js 의 load 모듈)
  *
  * 격자점마다 사방으로 광선을 쏘아 하늘빛, 볕 든 면이 되쏘는 빛, 등불(가림 포함)을 모은다. 되쏘기는 앞 회차의 격자를
  * 읽어 여러 번 돌린다. 저장: 색마다 평균 복사휘도 R0 와 1차 모멘트 R1(xyz), 반정밀도. 셰이더(look/gi.js)가 방향별 조도로 푼다.
@@ -13,6 +13,7 @@ import { availableParallelism } from 'node:os';
 import * as THREE from 'three';
 import { TRIAL1 } from '../trial1.js';
 import { GRID, probePos } from './grid.js';
+import { MAPS } from '../maps.js';
 
 const DIRS = 128, ROUNDS = 4, FAR = 160;
 const { nx, ny, nz } = GRID, N = nx * ny * nz;
@@ -31,9 +32,9 @@ function skyTable(manifest, cfg, sun, photoSkyLight) { // photo-dome.js 의 하�
 }
 
 if (!isMainThread) {
-  const { mood, lo, hi, vol, prev, ok, lamps } = workerData;
+  const { mood, mapId, lo, hi, vol, prev, ok, lamps } = workerData;
   const { PhysicsWorld, MASK } = await import('../../physics/index.js');
-  const { buildWorld } = await import('../../world/level.js');
+  const { buildWorld } = mapId ? await MAPS[mapId].load() : await import('../../world/level.js');
   const { SURFACES } = await import('../../core/surfaces.js');
   const { photoSkyLight } = await import('../../sky/photo-dome.js');
   const manifest = (await import('../../materials/photo/manifest.js')).default;
@@ -51,16 +52,17 @@ if (!isMainThread) {
   const n = hi - lo, T = new Float32Array(n * DIRS), Q = new Uint8Array(n * DIRS), NR = new Int8Array(n * DIRS * 3), SUN = new Float32Array(n * DIRS), LAMP = new Float64Array(n * 12);
   const mask = MASK.BULLET, PAPER = Object.keys(SURFACES).indexOf('HANJI'), THRU = 0.38; // 창호지: 뒤에 든 빛의 일부가 비쳐 나온다
   for (let i = 0; i < n; i++) {
-    const p = probePos(lo + i); let back = 0;
+    const p = probePos(lo + i); let back = 0, far = 0;
     for (let k = 0; k < DIRS; k++) {
       const d = dirs[k], h = physics.raycast(p[0], p[1], p[2], d[0], d[1], d[2], FAR, mask), j = i * DIRS + k;
-      if (!h || !h.hit) { T[j] = -1; continue; }
+      if (!h || !h.hit) { T[j] = -1; far = FAR; continue; }
+      far = Math.max(far, h.t);
       if (!h.frontFace) back++;
       T[j] = h.t; Q[j] = h.surface; NR[j * 3] = Math.round(h.nx * 127); NR[j * 3 + 1] = Math.round(h.ny * 127); NR[j * 3 + 2] = Math.round(h.nz * 127);
       const c = h.nx * S[0] + h.ny * S[1] + h.nz * S[2];
       if (c > 0 || h.surface === PAPER) { const g = c > 0 ? 0.01 : -0.12, x = p[0] + d[0] * h.t + h.nx * g, y = p[1] + d[1] * h.t + h.ny * g, z = p[2] + d[2] * h.t + h.nz * g; const s = physics.raycast(x, y, z, S[0], S[1], S[2], FAR, mask); if (!s || !s.hit) SUN[j] = c; }
     }
-    ok[lo + i] = back > DIRS * 0.2 ? 0 : 1;
+    ok[lo + i] = back > DIRS * 0.2 || (mapId && !cfg.lamp.lit && far < 4.6) ? 0 : 1; // 닫힌 방 안의 어둠이 처마 밑 벽으로 새지 않게 낮에는 막힌 점으로 본다
     for (const L of lamps) {
       const v = [L.p[0] - p[0], L.p[1] - p[1], L.p[2] - p[2]], d2 = v[0] ** 2 + v[1] ** 2 + v[2] ** 2; if (d2 > 28 * 28) continue;
       const d = Math.sqrt(d2) || 1e-3; const s = physics.raycast(p[0], p[1], p[2], v[0] / d, v[1] / d, v[2] / d, Math.max(d - 0.45, 0.01), mask); if (s && s.hit) continue;
@@ -90,18 +92,19 @@ if (!isMainThread) {
   });
 } else {
   const moods = (process.argv[2] ?? 'day,night').split(',');
-  const { buildProps } = await import('../props.js');
-  const { lanterns, fires } = buildProps(new Proxy({}, { get: () => new THREE.MeshBasicMaterial() }));
+  const mapId = process.argv[3] ?? null, { buildProps } = await import('../props.js'), { PhysicsWorld } = await import('../../physics/index.js');
+  const world = mapId ? (await MAPS[mapId].load()).buildWorld(new THREE.Scene(), new PhysicsWorld()) : null, { lanterns, fires } = world?.props ?? buildProps(new Proxy({}, { get: () => new THREE.MeshBasicMaterial() }));
   for (const mood of moods) {
     const t0 = Date.now(), lp = TRIAL1.moods[mood].lamp, lamps = [];
     if (lp.lit) {
       for (const p of lanterns) lamps.push({ p: p.toArray(), i: lp.candela, c: lp.color });
       for (const p of fires) lamps.push({ p: [p.x, p.y + 0.35, p.z], i: lp.fire, c: lp.fireColor });
-      for (const x of [-5, 5]) lamps.push({ p: [x, 2.35, 40], i: lp.candela * 1.5, c: lp.color }); // 문 앞 장명등
-      for (const [x, z] of [[-4, -21.5], [4, -21.5], [0, -26], [-27, -10], [27, -10]]) lamps.push({ p: [x, 2.9, z], i: lp.candela * 1.6, c: lp.color }); // 방 안 등잔: 창호지가 환해진다
+      for (const r of world?.rooms ?? []) if (r.i) lamps.push({ p: r.p.toArray(), i: lp.candela * r.i, c: lp.color }); // 방과 부엌, 가게의 등잔
+      if (!world) for (const x of [-5, 5]) lamps.push({ p: [x, 2.35, 40], i: lp.candela * 1.5, c: lp.color }); // 문 앞 장명등
+      if (!world) for (const [x, z] of [[-4, -21.5], [4, -21.5], [0, -26], [-27, -10], [27, -10]]) lamps.push({ p: [x, 2.9, z], i: lp.candela * 1.6, c: lp.color }); // 방 안 등잔: 창호지가 환해진다
     }
     const vol = new Float32Array(new SharedArrayBuffer(N * 48)), prev = new Float32Array(new SharedArrayBuffer(N * 48)), ok = new Uint8Array(new SharedArrayBuffer(N));
-    const W = availableParallelism(), ws = Array.from({ length: W }, (_, i) => new Worker(new URL(import.meta.url), { workerData: { mood, lo: Math.floor((N * i) / W), hi: Math.floor((N * (i + 1)) / W), vol, prev, ok, lamps } }));
+    const W = availableParallelism(), ws = Array.from({ length: W }, (_, i) => new Worker(new URL(import.meta.url), { workerData: { mood, mapId, lo: Math.floor((N * i) / W), hi: Math.floor((N * (i + 1)) / W), vol, prev, ok, lamps } }));
     const all = () => Promise.all(ws.map((w) => new Promise((r, j) => { w.once('message', r); w.once('error', j); })));
     await all();
     for (let r = 0; r < ROUNDS; r++) {
@@ -118,7 +121,7 @@ if (!isMainThread) {
     ws.forEach((w) => w.terminate());
     const H = new Uint16Array(N * 12); // 색 셋: 앞에서부터 R 격자, G 격자, B 격자
     for (let i = 0; i < N; i++) for (let c = 0; c < 3; c++) for (let q = 0; q < 4; q++) H[(c * N + i) * 4 + q] = THREE.DataUtils.toHalfFloat(vol[i * 12 + c * 4 + q]);
-    writeFileSync(new URL(`./${mood}.bin`, import.meta.url), new Uint8Array(H.buffer));
+    writeFileSync(new URL(`./${mapId ? `${MAPS[mapId].gi}` : ''}${mood}.bin`, import.meta.url), new Uint8Array(H.buffer));
     const at = (x, y, z, m) => { const E = [0, 0, 0]; S2(vol, x, y, z, m, E); return E.map((v) => +v.toFixed(3)); };
     const { sampleIrradiance: S2 } = await import('./grid.js');
     console.log(mood, `${N}점 × ${DIRS}`, `${((Date.now() - t0) / 1000).toFixed(1)}s`, `${(H.byteLength / 1e6).toFixed(2)}MB`, `막힌 점 ${N - ok.reduce((a, b) => a + b, 0)}`,

@@ -76,10 +76,10 @@ class FloorMirror {
 function frustumOf(fov, aspect, near) { const t = near * Math.tan(THREE.MathUtils.degToRad(fov / 2)); return [-t * aspect, t * aspect, t, -t]; }
 
 /** 월드를 지은 뒤 1회. CSM 패치보다 앞에서 불러 소품도 그림자를 받게 한다 */
-export function buildStage({ look, scene, mats, gunMats, clock }) {
-  const mood = look.mood, props = buildProps(mats), group = props.group;
-  const placed = placeModels(look.models);
-  const guards = placeGuards(look.guard, mats), chars = look.play ? { group: new THREE.Group(), tris: 0, update() {} } : placeChars(look.chars, cloneSkinned, { gun: look.gun, gunMats }); // 싸움이 켜지면 서 있는 무리 대신 skirmish.js 의 인물이 나온다
+export function buildStage({ look, scene, mats, gunMats, clock, props = buildProps(mats) }) {
+  const mood = look.mood, group = props.group, home = !look.map.buildWorld; // 군졸과 세워 둔 인물은 관아에만 있다
+  const placed = placeModels(look.models, look.map.PLACES);
+  const guards = home ? placeGuards(look.guard, mats) : { group: new THREE.Group(), tris: 0 }, chars = look.play || !home ? { group: new THREE.Group(), tris: 0, update() {} } : placeChars(look.chars, cloneSkinned, { gun: look.gun, gunMats }); // 싸움이 켜지면 서 있는 무리 대신 skirmish.js 의 인물이 나온다
   group.add(buildFoliage(props, look.pine), placed.group, guards.group, chars.group);
   console.info(`[boot] look props=${Math.round(props.tris)} models=${Math.round(placed.tris)} guards=${guards.tris} chars=${chars.tris} tris`);
   const glow = [], uTime = { value: 0 };

@@ -38,7 +38,7 @@ export function buildSkirmish({ look, clone, gunMats, physics, player, playerFir
     propRoot.updateMatrixWorld(true); const m = new THREE.Matrix4(), P = [V(), V(), V()];
     propRoot.traverse((o) => { if (!o.isMesh || !o.visible || SOFT.test(o.name) || SOFT.test(o.material.name ?? '') || o.parent?.name === 'look_foliage') return; const g = o.geometry, p = g.attributes.position, ix = g.index, n = ix ? ix.count : p.count; for (let k = 0; k < (o.isInstancedMesh ? o.count : 1); k++) { if (o.isInstancedMesh) { o.getMatrixAt(k, m); m.premultiply(o.matrixWorld); } else m.copy(o.matrixWorld); for (let i = 0; i < n; i += 3) { for (let q = 0; q < 3; q++) P[q].fromBufferAttribute(p, ix ? ix.getX(i + q) : i + q).applyMatrix4(m); tri(P[0].x, P[0].y, P[0].z, P[1].x, P[1].y, P[1].z, P[2].x, P[2].y, P[2].z); } } });
   });
-  const nav = buildNav({ solid: props?.hits, raycast: (x, y, z) => { const h = hit(x, y, z, 0, -1, 0, y + 1); return h && Math.abs(h.ny) > 0.7 ? h.py : null; }, overlap: (x, y0, y1, z, r) => S.overlapCapsule(x, y0, z, x, y1, z, r, 1, 0) > 0, from: Object.values(map.spawn).map((s) => s.at) });
+  const nav = buildNav({ top: map.top, solid: props?.hits, raycast: (x, y, z) => { const h = hit(x, y, z, 0, -1, 0, y + 1); return h && Math.abs(h.ny) > 0.7 ? h.py : null; }, overlap: (x, y0, y1, z, r) => S.overlapCapsule(x, y0, z, x, y1, z, r, 1, 0) > 0, from: Object.values(map.spawn).map((s) => s.at) });
   const clear = (a, b) => { const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, d = Math.hypot(dx, dy, dz); return d < 0.05 || !physics.raycastAny(a.x, a.y, a.z, dx / d, dy / d, dz / d, d - 0.05); };
 
   /* ---------------------------------------------------------------- 자리 고르기 */

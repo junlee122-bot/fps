@@ -30,7 +30,7 @@ export function buildNav({ raycast, overlap, from, solid = () => false, top = 2.
   const seen = new Uint8Array(N * N); for (const k of q) seen[k] = 1;
   for (let head = 0; head < q.length; head++) { const k = q[head], i = k % N, j = (k / N) | 0; list.push(k); for (const [di, dj] of DIRS.slice(0, 4)) { const a = i + di, b = j + dj, n = b * N + a; if (a < 1 || b < 1 || a >= N - 1 || b >= N - 1 || seen[n] || !pass(Y[k], measure(a, b))) continue; seen[n] = 1; q.push(n); } }
   for (const k of list) { let w = 0; for (const [di, dj] of DIRS) if (!seen[k + di + dj * N]) w++; wall[k] = w; } // 벽에 붙은 칸은 조금 비싸다
-  const ok = (k) => seen[k] === 1, G = new Float32Array(N * N), from_ = new Int32Array(N * N), mark = new Uint32Array(N * N); let run = 0;
+  const ok = (k) => seen[k] === 1, G = new Float64Array(N * N), from_ = new Int32Array(N * N), mark = new Uint32Array(N * N); let run = 0;
   const nearest = (px, pz, py) => { const i = c(px), j = c(pz); let best = -1, bd = 1e9; for (let r = 0; r < 7; r++) { for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) { if (Math.max(Math.abs(di), Math.abs(dj)) !== r) continue; const a = i + di, b = j + dj, k = b * N + a; if (a < 0 || b < 0 || a >= N || b >= N || !ok(k)) continue; const d = di * di + dj * dj + (py === undefined ? 0 : (Y[k] - py) ** 2 * 9); if (d < bd) { bd = d; best = k; } } if (best >= 0 && r > 0) break; } return best; };
   const point = (k) => [x(k % N), Y[k], x((k / N) | 0)];
   /** 두 점 사이를 똑바로 걸을 수 있는가 */
@@ -41,7 +41,7 @@ export function buildNav({ raycast, overlap, from, solid = () => false, top = 2.
     const push = (k, f) => { let i = heap.length; heap.push(k); F.push(f); while (i) { const p = (i - 1) >> 1; if (F[p] <= f) break; heap[i] = heap[p]; F[i] = F[p]; i = p; } heap[i] = k; F[i] = f; };
     const pop = () => { const k = heap[0], lk = heap.pop(), lf = F.pop(); if (heap.length) { let i = 0; for (;;) { let m = 2 * i + 1; if (m >= heap.length) break; if (m + 1 < heap.length && F[m + 1] < F[m]) m++; if (F[m] >= lf) break; heap[i] = heap[m]; F[i] = F[m]; i = m; } heap[i] = lk; F[i] = lf; } return k; };
     G[s] = 0; mark[s] = run; from_[s] = -1; push(s, hx(s)); let steps = 0, found = false;
-    while (heap.length && steps++ < 30000) {
+    while (heap.length && steps++ < 60000) {
       const k = pop(); if (k === g) { found = true; break; } const i = k % N, j = (k / N) | 0, base = G[k];
       for (const [di, dj, w] of DIRS) { const n = (j + dj) * N + i + di; if (!ok(n) || !pass(Y[k], Y[n]) || (di && dj && !(ok(j * N + i + di) && ok((j + dj) * N + i)))) continue; const v = base + w * (1 + wall[n] * 0.12) + Math.abs(Y[n] - Y[k]) + (avoid ? avoid(n) : 0); if (mark[n] === run && G[n] <= v) continue; mark[n] = run; G[n] = v; from_[n] = k; push(n, v + hx(n)); }
     }

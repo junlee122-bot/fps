@@ -53,12 +53,12 @@ function plain(geo, m) {
 }
 
 const LEAF = new Set(['shrub', 'bush', 'weed', 'fern']), SMALL = new Set(['weed', 'fern']);
-export function placeModels(models) {
+export function placeModels(models, places = PLACES) {
   const group = new THREE.Group(); group.name = 'look_models';
   const q = new THREE.Quaternion(), e = new THREE.Euler(), by = new Map(), mats = new Map(); let tris = 0;
   // 변형마다 밑면 가운데를 원점으로
   const base = {}; for (const [n, parts] of Object.entries(models)) base[n] = parts.map((p) => { p.geo.computeBoundingBox(); const b = p.geo.boundingBox; return new THREE.Vector3((b.min.x + b.max.x) / 2, b.min.y, (b.min.z + b.max.z) / 2); });
-  for (const [n, va, x, y, z, ry, s, rx = 0, rz = 0] of PLACES) {
+  for (const [n, va, x, y, z, ry, s, rx = 0, rz = 0] of places) {
     if (!models[n]) throw new Error(`모델 없음: ${n}`);
     const ids = va === '*' ? models[n].map((_, i) => i) : [va % models[n].length], o = base[n][ids[0]];
     for (const i of ids) { const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), q.setFromEuler(e.set(rx, ry % TAU, rz, 'YXZ')), new THREE.Vector3(s, s, s)).multiply(new THREE.Matrix4().makeTranslation(-o.x, -o.y, -o.z)); const k = `${n}|${i}`; if (!by.has(k)) by.set(k, []); by.get(k).push(m); }

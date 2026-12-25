@@ -94,11 +94,11 @@ if (look) look.play = mode === 'realtime' ? params.get('play') !== '0' : params.
 if (look) { skySystem.usePhotoSky(look.photo.sky, look.mood.sky); phase('look_load'); }
 const surfaceMaterials = createSurfaceMaterials({ renderer, look });
 phase('materials_synth');
-const world = buildWorld(scene, physics, surfaceMaterials);
+const world = (look?.map.buildWorld ?? buildWorld)(scene, physics, surfaceMaterials);
 if (look) console.info(`[boot] look=${look.id} dressed=${dressWorld(look, world.group, surfaceMaterials.mats)}`);
 phase('world_build');
 // R4 접지 음영 맵 — 정적 월드에서 1회 베이크 (render/groundao.js). 상향면 재질(지면·마루·기단)이 월드 XZ 로 샘플
-const groundAo = bakeGroundAo(world.group);
+const groundAo = bakeGroundAo(world.aoGroup ?? world.group);
 console.info(`[boot] groundAo occluders=${groundAo.occluders} bake=${groundAo.ms}ms`);
 phase('ground_ao');
 const bvhInfo = physics.build();
@@ -142,7 +142,7 @@ const viewmodelMaterials = surfaceMaterials.viewmodel; // materials 가 같은 �
 }
 const lookGun = look ? dressViewmodel({ look, viewmodel, camera, mats: surfaceMaterials.lookGun, adsOf: () => fire.current.adsBlend }) : null;
 if (lookGun) pipeline.beforeRender.push(lookGun.update);
-const stage = look ? buildStage({ look, scene, mats: surfaceMaterials.mats, gunMats: surfaceMaterials.lookGun, clock }) : null; // 눈에만 보이는 소품·불빛 (충돌체 없음)
+const stage = look ? buildStage({ look, scene, mats: surfaceMaterials.mats, gunMats: surfaceMaterials.lookGun, clock, props: world.props }) : null; // 눈에만 보이는 소품·불빛 (충돌체 없음)
 if (stage) {
   for (const l of pipeline.csm.lights) l.color.setRGB(...look.mood.sunColor);
   pipeline.setGrade({ ...look.mood.grade, bandCap: 0 }); // 온색 채도 상한은 합성 재질용이다. 등불빛이 회색이 된다
