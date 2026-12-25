@@ -6,6 +6,7 @@
  *   mode=realtime  기본. rAF 루프 + 고정 물리 서브스텝
  *   seed=<uint32>  전역 RNG 시드 (기본 DEFAULT_SEED)
  *   dpr=<number>   렌더 픽셀 비율 강제 (기본 devicePixelRatio)
+ *   look=<이름>    겉모습 묶음 (src/look/, 시험용). 없으면 종전 절차 재질과 하늘
  *
  * 부팅 순서: 씬·월드·BVH → 플레이어 → 프리웜(모든 샷 1프레임) →
  * 기본 뷰 복원 → ready. 프리웜이 ready에 선행하므로 플레이 중 컴파일 0이
@@ -41,6 +42,7 @@ import { VIEWMODEL_MATERIAL_MAP } from './materials/viewmodel-look.js';
 import { HanjiState } from './materials/hanji.js';
 import { HanjiOccluders } from './materials/hanji-occluders.js';
 import { FxSystem } from './fx/index.js';
+import { loadLook, dressWorld } from './look/index.js';
 import { SHOTS, SHOTS_BY_NAME, DEFAULT_VIEW } from '../tools/shots.js';
 
 const params = new URLSearchParams(location.search);
@@ -81,9 +83,12 @@ const bootPhases = []; let _phaseT = clock.wallNowMs();
 const phase = (name) => { const t = clock.wallNowMs(); bootPhases.push({ phase: name, ms: Math.round(t - _phaseT) }); _phaseT = t; };
 phase('renderer+pipeline+sky');
 // P3 C3: 절차 재질 세트 — 부팅 시 GPU 합성(이미지 에셋 0). 소요는 프리웜 분해에 편입(PATCH-004-A)
-const surfaceMaterials = createSurfaceMaterials({ renderer });
+const look = await loadLook(params.get('look'));
+if (look) { skySystem.usePhotoSky(look.photo.sky, look.sky); phase('look_load'); }
+const surfaceMaterials = createSurfaceMaterials({ renderer, look });
 phase('materials_synth');
 const world = buildWorld(scene, physics, surfaceMaterials);
+if (look) console.info(`[boot] look=${look.id} dressed=${dressWorld(look, world.group, surfaceMaterials.mats)}`);
 phase('world_build');
 // R4 접지 음영 맵 — 정적 월드에서 1회 베이크 (render/groundao.js). 상향면 재질(지면·마루·기단)이 월드 XZ 로 샘플
 const groundAo = bakeGroundAo(world.group);

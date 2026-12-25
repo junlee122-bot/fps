@@ -67,3 +67,29 @@
 
 `synth.js` — 임팩트 13종(surfaces.js `audio` 키 전수, `bronze_resonate` 포함), 발소리, 기계음, 벽체 재방사 울림,
 시험 음원. 외부 소재 없음 — 라이선스 대상 아님.
+
+## 배경 사진 재질과 하늘: `look/trial1` 시험 한정 (2026-12-25)
+
+**근거:** 발주자가 마당 시험 제작을 승인하면서("마당 시험 제작 시작", 2026-12-25) 이 시험에 한해 배경에 무료 사진 재질을 허용했다.
+위 PATCH-010/011 의 "건축·머티리얼·하늘은 절차 생성 유지"는 **본편에서 그대로 유효하다.** 본편 채택은 시험 결과를 본 뒤 발주자가 따로 정한다.
+
+**범위:** URL 에 `?look=trial1` 을 줄 때만 내려받고 쓴다. 주지 않으면 이 파일들은 요청되지 않고 화면도 종전과 같다.
+
+**라이선스 확인:** `polyhaven.com/license`. 전 에셋 CC0 1.0, 상업적 사용 가능, 출처 표기 의무 없음(저작자는 예의로 적는다).
+
+| 파일 (`src/materials/`) | 용도 | 출처(URL) | 저작자 | 라이선스 | 상업적 사용 | 크기 |
+|---|---|---|---|---|---|---|
+| `photo/dirt_*.webp` | 마당 마사토 | https://polyhaven.com/a/stadium_limestone_gravel_floor | Dimitrios Savva | CC0 1.0 | 가능 | 1024² × 3장 |
+| `photo/block_*.webp` | 기단, 계단, 연못 테두리 | https://polyhaven.com/a/rock_tile_floor | Charlotte Baglioni | CC0 1.0 | 가능 | 1024² × 3장 |
+| `photo/hewn_*.webp` | 다듬은 화강석(석등, 정료대). 원본에서 돌 한 면을 잘라 이음새를 없앰 | https://polyhaven.com/a/rock_tile_floor | Charlotte Baglioni | CC0 1.0 | 가능 | 512² × 3장 |
+| `photo/wall_*.webp` | 담장 하부 | https://polyhaven.com/a/japanese_stone_wall | Charlotte Baglioni, Dario Barresi, Rico Cilliers | CC0 1.0 | 가능 | 1024² × 3장 |
+| `photo/timber_*.webp` | 기둥, 서까래, 창살 | https://polyhaven.com/a/rough_wood | Rob Tuytel | CC0 1.0 | 가능 | 1024² × 3장 |
+| `photo/plank_*.webp` | 널, 문, 상자 | https://polyhaven.com/a/old_planks_02 | Rob Tuytel | CC0 1.0 | 가능 | 1024² × 3장 |
+| `photo/plaster_*.webp` | 회벽 | https://polyhaven.com/a/grey_plaster_03 | Rob Tuytel | CC0 1.0 | 가능 | 1024² × 3장 |
+| `photo/clay_*.webp` | 흙벽, 앙토 | https://polyhaven.com/a/patterned_clay_plaster | Amal Kumar | CC0 1.0 | 가능 | 1024² × 3장 |
+| `photo/tile_*.webp` | 기와 표면(무늬만, 모양은 우리 기하) | https://polyhaven.com/a/concrete_floor_worn_001 | Dimitrios Savva, Rico Cilliers | CC0 1.0 | 가능 | 512² × 3장 |
+| `photo/thatch_*.webp` | 초가 | https://polyhaven.com/a/thatch_roof_angled | Dimitrios Savva, Rob Tuytel | CC0 1.0 | 가능 | 512² × 3장 |
+| `photo/sky.webp` | 낮 하늘(위 반구). 태양 원반은 눌러 지움 | https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky | Greg Zaal, Jarod Guest | CC0 1.0 | 가능 | 4096×1024 |
+
+가공은 `src/materials/photo/_prepare.py` 로 재생성할 수 있다(원본 SHA-256 앞 16자리는 `photo/manifest.js`). 색은 원본을 그대로 쓰지 않고
+평균색으로 나눈 무늬만 가져와 우리 목표 알베도를 곱한다(`src/materials/photo.js`). 합계 약 4.3 MB.

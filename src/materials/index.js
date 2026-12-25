@@ -19,6 +19,7 @@ import { HANJI_BASE_OPACITY, HANJI_MAX_HOLES } from './hanji.js';
 import { ProceduralSynth, PAT, V4 } from './synth.js';
 import { createViewmodelMaterials } from './viewmodel-look.js';
 import { applySurfaceShader } from './surface-shader.js';
+import { PhotoPacker } from './photo.js';
 
 // three r152+: Color.setHex는 sRGB 입력을 작업 색공간(선형)으로 변환한다 — 추가 변환 금지(이중 변환 실측: 알베도 1/4)
 const C = (hex) => new THREE.Color(hex);
@@ -466,16 +467,20 @@ export function applyHanjiTransmit(mat, lightDirRef, sunColorRef, occluders = nu
 /** 등롱 발광 강도 — 점등(샷 lantern>0)/소등. applyShot이 LANTERN 재질에 적용 (C4) */
 export const LANTERN_EMISSIVE = Object.freeze({ lit: 6.0, unlit: 0.25 });
 
-export function createSurfaceMaterials({ renderer }) {
+/** look: 룩 묶음(src/look/, 없으면 null). look.materials[키]가 있는 재질만 사진 텍스처로 바꾸고 나머지는 합성 그대로 둔다 */
+export function createSurfaceMaterials({ renderer, look = null }) {
+  const packer = look ? new PhotoPacker({ renderer }) : null;
   const synth = new ProceduralSynth({ renderer });
   const mats = {};
-  for (const [key, r] of Object.entries(RECIPES)) {
+  for (const [key, base] of Object.entries(RECIPES)) {
+    const ov = look?.materials[key] ?? null;
+    const r = ov ? { ...base, ...ov.recipe, shader: { ...base.shader, ...ov.shader } } : base;
     const rc = { ...r, name: key };
     const g = r.gain ?? 1;
     if (g !== 1) for (const ck of ['colA', 'colB', 'colC', 'colD']) if (rc[ck]) rc[ck] = rc[ck].clone().multiplyScalar(g);
     // 단청: colA..colD = 도장 4색(청·적·황·백), 박리 노출 목재색은 pat2.rgb로 전달 (셰이더 단청 분기 참조)
     if (key === 'DANCHEONG') { const w = r.peelBase[0].clone().multiplyScalar(g); rc.pat2 = V4(w.r, w.g, w.b, 0); }
-    const tex = synth.generate(rc);
+    const tex = ov?.photo ? packer.pack(key, look.photo.sets[ov.photo.set], ov.photo) : synth.generate(rc);
     const m = new THREE.MeshStandardMaterial({
       color: 0xffffff, roughness: 1.0, metalness: 1.0,
       map: tex.map, normalMap: tex.normalMap, roughnessMap: tex.ormMap, metalnessMap: tex.ormMap, aoMap: tex.ormMap,
@@ -490,6 +495,17 @@ export function createSurfaceMaterials({ renderer }) {
     m.userData.surfaceOpts = r.shader;
     mats[key] = m;
   }
+  // 룩 전용 재질: 같은 표면 태그 안에서 겉모습만 가르는 변형 (예: 화강석 = 담장·기단·다듬돌). 물성은 표면 태그 소유라 무관
+  for (const [key, v] of Object.entries(look?.variants ?? {})) {
+    const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1.0, metalness: 1.0, normalScale: new THREE.Vector2(1, 1) });
+    const tex = packer.pack(key, look.photo.sets[v.photo.set], v.photo);
+    Object.assign(m, { map: tex.map, normalMap: tex.normalMap, roughnessMap: tex.ormMap, metalnessMap: tex.ormMap, aoMap: tex.ormMap, name: key });
+    m.userData.albedoLum = tex.albedoLum;
+    m.userData.surface = { mode: 'tri', recipe: v.of };
+    m.userData.surfaceOpts = { ...RECIPES[v.of].shader, ...v.shader };
+    mats[key] = m;
+  }
+  packer?.dispose(look.photo);
   // 곡면 기와 인스턴스용 UV 매핑 변형 — 텍스처 공유, 셰이더 무패치(원통 UV 그대로)
   {
     const t = mats.ROOF_TILE;

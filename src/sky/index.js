@@ -26,6 +26,7 @@ import * as THREE from 'three';
 import { clock } from '../core/clock.js';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { FogPass } from './fog.js';
+import { createPhotoDome } from './photo-dome.js';
 
 /** 인스캐터 하늘색 = 돔 지평선 평균 × 이 계수 (단일 산란 알베도 근사 — 실측 근거 CONTRACT-NOTES C4) */
 export const HORIZON_TO_INSCATTER = 1.0;
@@ -238,6 +239,14 @@ export class SkySystem {
     });
   }
 
+  /** 룩(src/look/)이 사진 하늘을 줄 때만: 주간 돔 재질을 바꾼다. 야간 돔과 환경광 경로는 그대로 쓴다. 프리웜 앞에서 1회 */
+  usePhotoSky(photoSky, cfg) {
+    this.dayMat.dispose();
+    this.dayMat = createPhotoDome(photoSky, cfg, this._envDesat, this._sunDisc);
+    this.sky.material = this.dayMat;
+    this.photoEnvDesat = cfg.envDesat;
+  }
+
   /** 태양 방향 (월드, 태양을 향하는 단위 벡터) */
   get sunDir() { return this._sunDir; }
 
@@ -257,6 +266,7 @@ export class SkySystem {
     const y = Math.sin(el);
     const z = -Math.cos(az) * Math.cos(el);
     if (!night) this.dayMat.uniforms.sunPosition.value.set(x, y, z); // 야간 돔은 태양 무관
+    this.dayMat.userData.setSun?.(sun); // 사진 하늘 (look): 밝기를 샷 태양에 맞춘다
     // 실제 태양 방향 (안개 위상함수·광선용 — 스카이돔 유효 고도가 아니라 샷 값)
     const elReal = THREE.MathUtils.degToRad(sun.elev);
     this._sunDir.set(
@@ -277,7 +287,7 @@ export class SkySystem {
       this._envScene.add(this.sky); // scene에서 잠시 이관
       const tc = clock.wallNowMs();
       this._sunDisc.value = this.envSunDisc ? 1 : 0; // 환경 큐브: 태양 원반 제외 (생성자 주석) — envSunDisc는 A/B 프로브 전용
-      this._envDesat.value = ENV_DESAT; // 환경 큐브: 채도 감쇠 (ENV_DESAT 주석)
+      this._envDesat.value = this.photoEnvDesat ?? ENV_DESAT; // 환경 큐브: 채도 감쇠 (ENV_DESAT 주석)
       this._cubeCam.update(this.renderer, this._envScene);
       this._sunDisc.value = 1;
       this._envDesat.value = 0;

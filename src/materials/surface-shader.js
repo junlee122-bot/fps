@@ -25,6 +25,9 @@ const VERT_PARS = /* glsl */`
   varying vec3 vSurfWPos; varying vec3 vSurfWNrm; varying vec3 vSurfLPos; varying vec3 vSurfLNrm;
   varying vec3 vSurfDims; varying vec2 vSurfUv;
   varying vec3 vSurfOrigin; // R4: 오브젝트(인스턴스) 월드 원점 — 트라이플래너 UV 오프셋(기둥 결 다양화)
+  #ifdef SURF_PHOTO
+  varying vec3 vSurfAxis;   // 부재의 긴 축(월드, 절댓값): 사진 나뭇결을 이 방향으로 눕힌다
+  #endif
 `;
 const VERT_MAIN = /* glsl */`
   {
@@ -48,6 +51,17 @@ const VERT_MAIN = /* glsl */`
     vSurfLNrm = objectNormal;
     vSurfDims = aBoxDims;
     vSurfUv = uv;
+    #ifdef SURF_PHOTO
+    {
+      vec3 ax = vec3(0.0, 1.0, 0.0); // 치수가 없는 원통은 제 축(y)
+      vec3 bd = aBoxDims;
+      if (bd.x > 0.0) ax = (bd.x >= bd.y && bd.x >= bd.z) ? vec3(1.0, 0.0, 0.0) : ((bd.z >= bd.y) ? vec3(0.0, 0.0, 1.0) : ax);
+      #ifdef USE_INSTANCING
+        ax = mat3(instanceMatrix) * ax;
+      #endif
+      vSurfAxis = abs(normalize(mat3(modelMatrix) * ax));
+    }
+    #endif
   }
 `;
 
@@ -75,6 +89,11 @@ const FRAG_PARS = /* glsl */`
   uniform vec4 uGroundAoBounds;   // minX, minZ, 1/sizeX, 1/sizeZ
   uniform float uGroundAo;        // 0 = 미적용(벽·부재), 1 = 상향면 재질(지면·마루·기단)
   uniform vec3 uUnderColor;   // 서까래 목재색 (선형)
+  #ifdef SURF_PHOTO
+  varying vec3 vSurfAxis;
+  uniform vec4 uPhoto;        // x 결 정렬(0/1), y 흙때 높이(m), z 흙때 세기, w 여분
+  uniform vec3 uGrimeColor;   // 흙때 색 배율 (선형)
+  #endif
 
   // 결정적 정수 해시 값노이즈 (synth.js lowbias32와 동형) — 시간·난수·미분 입력 없음
   uint sfLb(uint x) { x ^= x >> 16u; x *= 0x7feb352du; x ^= x >> 15u; x *= 0x846ca68bu; x ^= x >> 16u; return x; }
@@ -166,6 +185,12 @@ const FRAG_MAP = /* glsl */`
     vec3 p = vSurfWPos;
     vec2 uvX = surfUvX(p, sgn.x), uvY = surfUvY(p, sgn.y), uvZ = surfUvZ(p, sgn.z);
     { vec3 oo = surfOriginOffset(vSurfOrigin); uvX += oo.yz; uvY += oo.xz; uvZ += oo.xy; } // R4 기둥 결 다양화 (상수 오프셋 — 미분 불변)
+    #ifdef SURF_PHOTO
+    // 결 정렬: 사진의 결은 v 방향이다. 투영면에서 부재 축이 u 쪽이면 두 축을 바꾼다 (POM 과 같이 쓰지 않는다)
+    bvec3 gsw = bvec3(vSurfAxis.z > vSurfAxis.y, vSurfAxis.x > vSurfAxis.z, vSurfAxis.x > vSurfAxis.y);
+    if (uPhoto.x < 0.5) gsw = bvec3(false);
+    uvX = gsw.x ? uvX.yx : uvX; uvY = gsw.y ? uvY.yx : uvY; uvZ = gsw.z ? uvZ.yx : uvZ;
+    #endif
     #ifdef SURF_POM
     {
       // 화면 미분은 분기 전(균일 흐름)에서 3축 모두 계산 — surfPom 주석
@@ -193,6 +218,21 @@ const FRAG_MAP = /* glsl */`
     vec3 tX = texture2D(normalMap, uvX).xyz * 2.0 - 1.0; tX.xy *= normalScale;
     vec3 tY = texture2D(normalMap, uvY).xyz * 2.0 - 1.0; tY.xy *= normalScale;
     vec3 tZ = texture2D(normalMap, uvZ).xyz * 2.0 - 1.0; tZ.xy *= normalScale;
+    #ifdef SURF_PHOTO
+      tX.xy = gsw.x ? tX.yx : tX.xy; tY.xy = gsw.y ? tY.yx : tY.xy; tZ.xy = gsw.z ? tZ.yx : tZ.xy;
+    #endif
+    #ifdef SURF_BREAK
+    {
+      // 넓은 바닥의 반복 깨기: 돌리고 크기를 바꾼 두 번째 표본을 저주파 노이즈로 섞는다 (높은 알갱이가 먼저 드러난다)
+      const mat2 BR = mat2(0.8, 0.6, -0.6, 0.8);
+      vec2 uvB = BR * uvY * 0.83 + vec2(0.37, 0.61);
+      vec4 aB = texture2D(map, uvB), oB = texture2D(roughnessMap, uvB);
+      vec3 tB = texture2D(normalMap, uvB).xyz * 2.0 - 1.0; tB.xy *= normalScale; tB.xy = tB.xy * BR;
+      float bn = 0.65 * sfVn(p.xz * 0.31, 0x31u) + 0.35 * sfVn(p.xz * 0.97 + 7.3, 0x57u);
+      float bk = smoothstep(0.40, 0.60, bn + (oB.a - surfORM.a) * 0.15) * surfW.y;
+      surfAlbedo = mix(surfAlbedo, aB, bk); surfORM = mix(surfORM, oB, bk); tY = mix(tY, tB, bk);
+    }
+    #endif
     vec3 nX = vec3(sgn.x * tX.z, tX.y, tX.x);
     vec3 nY = vec3(tY.x, sgn.y * tY.z, tY.y);
     vec3 nZ = vec3(tZ.x, tZ.y, sgn.z * tZ.z);
@@ -204,6 +244,15 @@ const FRAG_MAP = /* glsl */`
       surfAlbedo.rgb *= 1.0 + uMacro * (mac - 0.5) * 2.0;
       surfORM.g = clamp(surfORM.g + uMacro * 0.6 * (mac - 0.5), 0.0, 1.0);
     }
+    #ifdef SURF_PHOTO
+    // 흙때: 땅에서 튄 흙이 벽 밑동을 물들인다. 경계는 노이즈로 흐트러뜨린다
+    if (uPhoto.z > 0.0) {
+      float gy = p.y / max(uPhoto.y, 1e-3) + (sfVn(vec2(p.x + p.z, p.y * 0.6) * 2.3, 0x1Fu) - 0.5) * 0.9;
+      float gk = (1.0 - smoothstep(0.0, 1.0, gy)) * (1.0 - surfW.y) * uPhoto.z;
+      surfAlbedo.rgb *= mix(vec3(1.0), uGrimeColor, gk);
+      surfORM.g = mix(surfORM.g, 0.95, gk);
+    }
+    #endif
     // R1 수정 C: 지붕 셸(ROOF_SOIL) 하면 = 서까래 + 앙토. 눈높이에서 보이는 팔작지붕 면은 보토 셸 하면이라(C3 기록)
     // 흙벽 잔점 질감이 '베이지 천·방수포'로 오독됐다(R1 S01·S02·S05·S06·S11). 서까래는 경사 방향(면 노멀의 수평 성분)과
     // 평행하므로 그 수직 방향으로 간격 uUnder.y 마다 폭 uUnder.z 의 목재 띠를 놓는다. 하면(surfN.y<−0.3)에서만.
@@ -279,6 +328,8 @@ export function applySurfaceShader(mat, opts = {}) {
   if (mode === 'local') mat.defines.SURF_LOCAL = 1; else mat.defines.SURF_TRI = 1;
   if (opts.pom && mode === 'tri') mat.defines.SURF_POM = 1;
   if (opts.wear) mat.defines.SURF_WEAR = 1;
+  if (opts.photo && mode === 'tri') mat.defines.SURF_PHOTO = 1;            // 사진 재질(look)만. 기본 경로는 정의 집합이 그대로다
+  if (opts.photo?.breakTiles && mode === 'tri') mat.defines.SURF_BREAK = 1;
   const uniforms = {
     uSurfScale: { value: opts.scale ?? 1.0 },
     uPomScale: { value: opts.pomScale ?? 0.02 },
@@ -294,6 +345,10 @@ export function applySurfaceShader(mat, opts = {}) {
     uGroundAoBounds: { value: opts.groundAoMap ? { x: opts.groundAoMap.bounds.minX, y: opts.groundAoMap.bounds.minZ, z: 1 / opts.groundAoMap.bounds.sizeX, w: 1 / opts.groundAoMap.bounds.sizeZ } : { x: 0, y: 0, z: 0, w: 0 } },
     uGroundAo: { value: opts.groundAo === true && opts.groundAoMap ? 1.0 : 0.0 },
   };
+  if (opts.photo) {
+    uniforms.uPhoto = { value: { x: opts.photo.grain ? 1 : 0, y: opts.photo.grime?.height ?? 1, z: opts.photo.grime?.amount ?? 0, w: 0 } };
+    uniforms.uGrimeColor = { value: opts.photo.grime?.color ?? { r: 1, g: 1, b: 1 } };
+  }
   mat.userData.surfUniforms = uniforms;
   const prev = mat.onBeforeCompile;
   mat.onBeforeCompile = function (shader, renderer) {
