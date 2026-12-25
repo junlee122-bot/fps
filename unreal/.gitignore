@@ -1,0 +1,16 @@
+# 내보내기와 받기로 다시 만드는 것
+/cache/
+/JoseonCQB/Import/
+# 언리얼이 만드는 것
+/JoseonCQB/Binaries/
+/JoseonCQB/Build/
+/JoseonCQB/Intermediate/
+/JoseonCQB/Saved/
+/JoseonCQB/DerivedDataCache/
+/JoseonCQB/Content/Village/
+/JoseonCQB/Content/Data/
+/JoseonCQB/*.sln
+/JoseonCQB/*.slnx
+/JoseonCQB/.vs/
+/JoseonCQB/.vscode/
+/dist/

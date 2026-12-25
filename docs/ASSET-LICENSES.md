@@ -157,3 +157,14 @@
 줄이기는 `look/models/_prepare.mjs`, 솔가지는 `_pine.mjs` 로 재생성한다. 모델은 전부 눈에만 보이고 충돌체가 없다.
 
 1인칭 카빈과 손(`src/look/gun/carbine.bin`)은 `gun/_build.mjs` 가 코드로 만든 것이라 외부 소재가 없다. 삼각형: 총 약 13,100(상한 15,000 이내), 두 팔 약 12,000(팔 상한은 대장에 아직 없다).
+
+## 언리얼 시험판 (`unreal/`, 2026-12-25)
+
+| 파일 | 출처 | 비고 |
+|---|---|---|
+| `unreal/assets/dokkaebi.glb` | Tripo Studio, 위 표의 도깨비와 같은 결과물의 원본 | 위의 "요금제 확인 필요"가 그대로 걸린다 |
+| `unreal/assets/hewn_{a,n,m,h}.jpg` | 위 표의 `hewn` 과 같은 소재를 잘라 낸 것 | 같은 조건 |
+| `unreal/assets/pine_{a,n}.png` | `src/look/models/pine_{a,n}.webp` 를 PNG 로 바꾼 것 | 같은 조건 |
+| `unreal/assets/grass_a.png` | 코드로 그린 풀 (`src/look/foliage.js` 와 같은 획) | 외부 소재 없음 |
+
+`unreal/tools/fetch.mjs` 가 받는 표면 사진과 모델은 Poly Haven(CC0)이고 저장소에 넣지 않는다. 소리(`Import/actors/*.wav`)는 `actors.mjs` 가 만든다.
