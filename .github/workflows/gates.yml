@@ -4,7 +4,8 @@
 # 다음 잡이 산출물을 받아 RESUME=1 로 잇는다)으로 잡 열 개에 나누고, `needs` 로 **순차** 실행한다(PATCH-005-J 문면 준수 —
 # 러너가 각각 다른 기계라 병렬도 가능하지만 발주자 결정 전에는 순차). 마지막 잡이 `gates.sh --list` 의 모든 이름이 어느 잡에선가
 # exit=0 였는지 대조한다 — 새 게이트를 gates.sh 에 추가하고 잡 구간을 안 고치면 여기서 빨간불이 난다(누락이 조용히 지나가지 않게).
-# 환경: ubuntu-latest 4 vCPU, Playwright 1.56.1 → chromium-1194(SwiftShader), 컨테이너와 같은 브라우저 빌드. 픽셀 게이트(imagediff)는
+# 환경: ubuntu-24.04 4 vCPU, Playwright 1.56.1 → chromium-1194(SwiftShader), 컨테이너와 같은 브라우저 빌드.
+# 러너를 24.04 로 고정한다: ubuntu-latest 가 26.04 로 바뀌자 Playwright 1.56.1 이 설치를 거부했다(2026-12-25, 실행 51794851753). 시험 실행 1 도 24.04 였다. 픽셀 게이트(imagediff)는
 # 같은 워크플로의 base1·base2 를 비교한다(러너 네 대 = "다른 기계", 컨테이너와 CI 가 같은 픽셀을 낸다는 실측은 docs/P4-LOG.md).
 # 실측(시험 실행 1, 2026-09-27): baseline 12샷 3 h 54 m ~ 5 h 39 m, profile 런 1개 ≈2 h 09 m → 조각 없이는 잡 상한 6 h 를 넘거나 붙는다.
 name: Gate chain (tools/gates.sh)
@@ -26,7 +27,7 @@ env:
 
 jobs:
   harnesstest:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
@@ -38,7 +39,7 @@ jobs:
 
   statics:
     needs: harnesstest
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
@@ -50,7 +51,7 @@ jobs:
 
   baseline1a:
     needs: statics
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
@@ -65,7 +66,7 @@ jobs:
 
   baseline1b:
     needs: baseline1a
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
@@ -80,7 +81,7 @@ jobs:
 
   baseline2a:
     needs: baseline1b
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
@@ -95,7 +96,7 @@ jobs:
 
   baseline2b:
     needs: baseline2a
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
@@ -110,7 +111,7 @@ jobs:
 
   post:
     needs: baseline2b
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
@@ -127,7 +128,7 @@ jobs:
 
   profilea:
     needs: post
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
@@ -142,7 +143,7 @@ jobs:
 
   profileb:
     needs: profilea
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
@@ -157,7 +158,7 @@ jobs:
 
   coverage:
     needs: profileb
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
