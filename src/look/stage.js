@@ -8,6 +8,8 @@ import { buildProps } from './props.js';
 import { buildFoliage } from './foliage.js';
 import { applyGi, openIrradiance } from './gi.js';
 import { placeGuards } from './guard.js';
+import { placeChars } from './chars.js';
+import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { placeModels } from './models.js';
 
 const FLAME_VERT = /* glsl */`
@@ -77,9 +79,9 @@ function frustumOf(fov, aspect, near) { const t = near * Math.tan(THREE.MathUtil
 export function buildStage({ look, scene, mats, gunMats, clock }) {
   const mood = look.mood, props = buildProps(mats), group = props.group;
   const placed = placeModels(look.models);
-  const guards = placeGuards(look.guard, mats);
-  group.add(buildFoliage(props, look.pine), placed.group, guards.group);
-  console.info(`[boot] look props=${Math.round(props.tris)} models=${Math.round(placed.tris)} guards=${guards.tris} tris`);
+  const guards = placeGuards(look.guard, mats), chars = placeChars(look.chars, cloneSkinned);
+  group.add(buildFoliage(props, look.pine), placed.group, guards.group, chars.group);
+  console.info(`[boot] look props=${Math.round(props.tris)} models=${Math.round(placed.tris)} guards=${guards.tris} chars=${chars.tris} tris`);
   const glow = [], uTime = { value: 0 };
   if (mood.lamp.lit) {
     const L = mood.lamp, col = (c) => ({ value: new THREE.Color(...c) });
@@ -114,7 +116,7 @@ export function buildStage({ look, scene, mats, gunMats, clock }) {
     /** 샷의 빛을 이 룩의 때로 바꾼다 (카메라와 동작은 그대로) */
     relight: (shot) => ({ ...shot, sun: mood.sun, hemi: mood.hemi, lantern: mood.lantern, fog: mood.fog }),
     update(renderer, cam, viewmodelRoot) {
-      uTime.value = clock.time;
+      uTime.value = clock.time; chars.update(clock.time);
       if (!mirror) return;
       const v = viewmodelRoot.visible; viewmodelRoot.visible = false; // 총은 바닥에 비치지 않는다
       mirror.render(renderer, scene, cam); viewmodelRoot.visible = v;

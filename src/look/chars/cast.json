@@ -1,0 +1,9 @@
+{
+  "models": {
+    "dokkaebi": { "file": "dokkaebi.glb", "height": 2.05, "yawDeg": -90 }
+  },
+  "places": [
+    { "who": "dokkaebi", "at": [-40.55, 0, 17.6], "look": [-41.3, 23.6], "phase": 0 },
+    { "who": "dokkaebi", "at": [0.9, 0, 2.6], "look": [1.5, 9.5], "phase": 1.3 }
+  ]
+}
