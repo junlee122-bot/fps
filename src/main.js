@@ -352,7 +352,7 @@ finalizeSurfaceShaders({ ...surfaceMaterials.mats, FX_DEBRIS_TILE: debrisMateria
   opacityApplier.syncPaneUniforms();
   opacityApplier.assertSynced(scene); // 기본값이 남아 있으면 부팅을 실패시킨다 (조용한 렌더 오류 금지)
 }
-if (look) { for (const m of Object.values(surfaceMaterials.lookGun)) applyGunShader(m); console.info(`[boot] look gi=${stage.patch(scene)}`); const hud = buildHud({ camera, fire }); pipeline.beforeRender.push(hud.update); window.__look = { fire, viewmodel, camera, stage, hud }; } // CSM 패치 뒤 (시험 룩 전용)
+if (look) { for (const m of Object.values(surfaceMaterials.lookGun)) applyGunShader(m); lookGun.finish(); console.info(`[boot] look gi=${stage.patch(scene)}`); const hud = buildHud({ camera, fire }); pipeline.beforeRender.push(hud.update); window.__look = { fire, viewmodel, camera, stage, hud }; } // CSM 패치 뒤 (시험 룩 전용)
 window.__materials = surfaceMaterials.synth; // { ms, breakdown } — 부팅 분해 계측 (profile 편입)
 window.__bootPhases = bootPhases; // 부팅 단계별 ms (렌더러·합성·월드·프리웜·웜렌더) — clock.markBootDone 직전까지
 fx.prewarmSpawn(camera); // fx 머티리얼 전 종 컴파일 보증 (P2B §6)

@@ -1,0 +1,7 @@
+{
+  "rigs": {
+    "SHOTGUN": { "file": "chongtong.glb", "scale": 0.88, "pos": [0, 0.019, -0.15], "left": {}, "right": { "pos": [0, 0.05, -0.02], "rot": [-25, 0, 0], "about": [0, -0.02, 0.08] } },
+    "DMR": { "file": "cheonbochong.glb", "scale": 1.1, "pos": [0.005, 0.014, -0.177], "left": {}, "right": { "pos": [0, 0.032, 0.04], "rot": [-25, 0, 0], "about": [0, -0.02, 0.08] },
+      "scope": { "eye": [0, 0.108, 0.24], "near": 0.12, "tan": 0.095, "glassZ": 0.108, "glassR": 0.0127 } }
+  }
+}

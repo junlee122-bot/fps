@@ -79,7 +79,7 @@ function frustumOf(fov, aspect, near) { const t = near * Math.tan(THREE.MathUtil
 export function buildStage({ look, scene, mats, gunMats, clock }) {
   const mood = look.mood, props = buildProps(mats), group = props.group;
   const placed = placeModels(look.models);
-  const guards = placeGuards(look.guard, mats), chars = placeChars(look.chars, cloneSkinned);
+  const guards = placeGuards(look.guard, mats), chars = placeChars(look.chars, cloneSkinned, { gun: look.gun, gunMats });
   group.add(buildFoliage(props, look.pine), placed.group, guards.group, chars.group);
   console.info(`[boot] look props=${Math.round(props.tris)} models=${Math.round(placed.tris)} guards=${guards.tris} chars=${chars.tris} tris`);
   const glow = [], uTime = { value: 0 };

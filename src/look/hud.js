@@ -4,7 +4,7 @@
  */
 import * as THREE from 'three';
 
-const NAME = { CARBINE: '카빈', SHOTGUN: '산탄총', DMR: '지정사수소총' };
+const NAME = { CARBINE: '카빈', SHOTGUN: '총통', DMR: '천보총' };
 const ZODIAC = ['자', '축', '인', '묘', '진', '사', '오', '미', '신', '유', '술', '해'], CARD = { 0: '북', 3: '동', 6: '남', 9: '서' };
 const CSS = `
 @font-face { font-family: 'LookHud'; src: url('${new URL('./hud_font.woff2', import.meta.url).href}') format('woff2'); font-weight: 700; }

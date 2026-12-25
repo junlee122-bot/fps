@@ -1,9 +1,30 @@
 {
+  "arms": {
+    "club": { "file": "../arms/club.glb", "length": 0.95 },
+    "chongtong": { "file": "../arms/chongtong_far.glb", "length": 0.95 },
+    "cheonbochong": { "file": "../arms/cheonbochong_far.glb", "length": 1.1 },
+    "harpoon": { "file": "../arms/harpoon.glb", "length": 1.7 },
+    "carbine": {}
+  },
   "models": {
-    "dokkaebi": { "file": "dokkaebi.glb", "height": 2.05, "yawDeg": -90 }
+    "dokkaebi": { "file": "dokkaebi.glb", "height": 2.05, "yawDeg": -90, "curl": { "Right": 60 }, "hold": [{ "arm": "club", "bone": "RightHand", "pos": [0.01, -0.075, 0.25], "rot": [70, 0, 0] }] },
+    "tokki": { "file": "tokki.glb", "height": 2.0, "yawDeg": -90, "curl": { "Right": 60 }, "hold": [{ "arm": "carbine", "bone": "RightHand", "pos": [0, -0.08, 0], "rot": [0, 180, 0] }] },
+    "jara": { "file": "jara.glb", "height": 1.25, "yawDeg": -90, "curl": { "Right": 60 }, "hold": [{ "arm": "harpoon", "bone": "RightHand", "pos": [0, 0.3, 0.04], "rot": [0, 0, 0] }] },
+    "kongjwi": { "file": "kongjwi.glb", "height": 1.62, "yawDeg": -90, "hold": [{ "arm": "cheonbochong", "bone": "Spine2", "pos": [0, 0, -0.2], "rot": [90, 0, 35] }] },
+    "gyeonu": { "file": "gyeonu.glb", "height": 1.79, "yawDeg": -90, "curl": { "Right": 60 }, "hold": [{ "arm": "cheonbochong", "bone": "RightHand", "pos": [0, -0.08, 0.02], "rot": [0, 180, 0] }] },
+    "jiknyeo": { "file": "jiknyeo.glb", "height": 1.62, "yawDeg": -90, "curl": { "Right": 60 }, "hold": [{ "arm": "carbine", "bone": "RightHand", "pos": [0, -0.08, 0], "rot": [0, 180, 0] }] },
+    "simcheong": { "file": "simcheong.glb", "height": 1.59, "yawDeg": -90, "curl": { "Right": 60 }, "hold": [{ "arm": "chongtong", "bone": "RightHand", "pos": [0, -0.08, 0], "rot": [0, 180, 0] }] },
+    "heungbu": { "file": "heungbu.glb", "height": 1.85, "yawDeg": -90, "curl": { "Right": 60 }, "hold": [{ "arm": "carbine", "bone": "RightHand", "pos": [0, -0.08, 0], "rot": [0, 180, 0] }] }
   },
   "places": [
     { "who": "dokkaebi", "at": [-40.55, 0, 17.6], "look": [-41.3, 23.6], "phase": 0 },
-    { "who": "dokkaebi", "at": [0.9, 0, 2.6], "look": [1.5, 9.5], "phase": 1.3 }
+    { "who": "jara", "at": [2.1, 0, 2.05], "look": [6.4, 8], "phase": 0 },
+    { "who": "tokki", "at": [2.78, 0, 1.08], "look": [6.4, 8], "phase": 2 },
+    { "who": "kongjwi", "at": [4.05, 0, 0.88], "look": [6.4, 8], "phase": 1 },
+    { "who": "simcheong", "at": [5.23, 0, 0.40], "look": [6.4, 8], "phase": 4 },
+    { "who": "dokkaebi", "at": [0.89, 0, -0.43], "look": [6.4, 8], "phase": 1.3 },
+    { "who": "heungbu", "at": [2.48, 0, -0.91], "look": [6.4, 8], "phase": 6 },
+    { "who": "gyeonu", "at": [3.99, 0, -1.36], "look": [6.4, 8], "phase": 3 },
+    { "who": "jiknyeo", "at": [5.61, 0, -1.53], "look": [6.4, 8], "phase": 5 }
   ]
 }

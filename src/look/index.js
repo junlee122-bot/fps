@@ -13,6 +13,7 @@ import { loadGi } from './gi.js';
 import { loadModels, loadPineCards } from './models.js';
 import { loadGuard } from './guard.js';
 import { loadChars } from './chars.js';
+import { loadArms } from './arms.js';
 
 const LOOKS = { trial1: TRIAL1 };
 
@@ -23,8 +24,8 @@ export async function loadLook(id, moodId) {
   const mood = def.moods[moodId ?? 'day'];
   if (!mood) throw new Error(`모르는 때: ${moodId} (있는 것: ${Object.keys(def.moods).join(', ')})`);
   const names = new Set([...Object.values(def.materials), ...Object.values(def.variants), ...Object.values(def.gunMaterials)].map((m) => m.photo?.set).filter(Boolean));
-  const [photo, gun, gi, models, pine, guard, chars] = await Promise.all([loadPhotoSet([...names], mood.sky.file), loadGun(), loadGi(moodId ?? 'day'), loadModels(), loadPineCards(), loadGuard(), loadChars()]);
-  return { ...def, id, moodId: moodId ?? 'day', mood, photo, gun, gi, models, pine, guard, chars };
+  const [photo, gun, gi, models, pine, guard, chars, arms] = await Promise.all([loadPhotoSet([...names], mood.sky.file), loadGun(), loadGi(moodId ?? 'day'), loadModels(), loadPineCards(), loadGuard(), loadChars(), loadArms()]);
+  return { ...def, id, moodId: moodId ?? 'day', mood, photo, gun, gi, models, pine, guard, chars, arms };
 }
 
 /** 월드를 지은 뒤 이름 규칙으로 룩 전용 재질을 입힌다. 같은 표면 태그끼리만 바꾼다 */

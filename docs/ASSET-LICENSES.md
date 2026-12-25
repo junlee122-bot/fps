@@ -127,7 +127,7 @@
 | 파일 (`src/look/`) | 용도 | 출처(URL) | 저작자 | 라이선스 | 상업적 사용 | 비고 |
 |---|---|---|---|---|---|---|
 | `guard/guard.bin` 의 HEAD·HAIR, `guard/face_c.webp`, `face_n.webp`, `hair_c.webp` | 군졸 얼굴과 머리카락 | https://github.com/microsoft/Microsoft-Rocketbox (Male_Adult_09) | Microsoft | MIT | 가능(저작권 표시와 허가문 동봉 의무: `guard/LICENSE-Rocketbox.md`) | 군졸 하나 45,375 삼각형 가운데 얼굴·머리 3,612 |
-| `hud_font.woff2` | 화면 표시 글자 | https://github.com/google/fonts/tree/main/ofl/gowunbatang | The Gowun Batang Project Authors | SIL OFL 1.1 (`hud_font_OFL.txt` 동봉) | 가능(글꼴만 따로 파는 것은 불가) | 쓰는 글자만 추림, 10 kB |
+| `hud_font.woff2` | 화면 표시 글자 | https://github.com/google/fonts/tree/main/ofl/gowunbatang | The Gowun Batang Project Authors | SIL OFL 1.1 (`hud_font_OFL.txt` 동봉) | 가능(글꼴만 따로 파는 것은 불가) | 쓰는 글자만 추림, 약 10 kB |
 
 군졸의 옷(전립, 전복, 동달이 소매, 전대, 행전, 신)은 `guard/_build.mjs` 가 코드로 빚은 것이라 외부 소재가 없다.
 
@@ -136,6 +136,17 @@
 | 파일 (`src/look/`) | 용도 | 만든 도구 | 만든 날 | 권리 | 비고 |
 |---|---|---|---|---|---|
 | `chars/dokkaebi.glb` | 도깨비 몸, 서 있는 동작 | Tripo Studio, 발주자 계정, v3.5-20261108. 뼈대와 동작(`preset:biped:idle`)도 Tripo | 2026-12-25 | **요금제 확인 필요.** 약관 5.2: 유료 이용자는 대체로 결과물의 권리를 갖고, 무료 이용자의 결과물 권리는 Tripo 가 갖는다 (https://developers.tripo3d.ai/en/terms, API 약관. Studio 약관은 이 작업 컴퓨터에서 열리지 않아 따로 확인해야 함) | 작업 번호 01a2ac22-b626-766f-a53d-96e14d0e4dbe. 삼각형 247,662 → 48,000. 지시문은 우리가 썼고 참고 그림은 넣지 않았다 |
+| `chars/tokki.glb` | 토끼 몸, 둘러보는 동작 | Tripo Studio, 발주자 계정, v3.5-20261108. 뼈대와 동작(`preset:biped:look_around`)도 Tripo | 2026-12-25 | 위와 같음(**요금제 확인 필요**) | 작업 번호 01a2ac81-02df-7e79-9e58-a57d4bd1ae56. 243,574 → 48,000 삼각형 |
+| `chars/jara.glb` | 자라 몸, 서 있는 동작 | Tripo Studio, 발주자 계정, v3.5-20261108. 뼈대와 동작(`preset:biped:idle`)도 Tripo | 2026-12-25 | 위와 같음(**요금제 확인 필요**) | 작업 번호 01a2ac81-0667-7d8e-a1bb-eb304f00bbe8. 247,530 → 48,000 삼각형 |
+| `chars/kongjwi.glb` | 콩쥐 몸, 허리에 손 얹은 동작 | Tripo Studio, 발주자 계정, v3.5-20261108. 뼈대와 동작(`preset:biped:wait`)도 Tripo | 2026-12-25 | 위와 같음(**요금제 확인 필요**) | 작업 번호 01a2ac81-5112-7bd6-9729-2c8d71abbdd3. 249,568 → 48,000 삼각형 |
+| `chars/gyeonu.glb` | 견우 몸, 쉬는 동작 | Tripo Studio, 발주자 계정, v3.5-20261108. 뼈대와 동작(`preset:biped:standing_relax`)도 Tripo | 2026-12-25 | 위와 같음(**요금제 확인 필요**) | 작업 번호 01a2ac81-5495-7086-bff4-f6a4db67ad06. 244,416 → 47,992 삼각형 |
+| `chars/jiknyeo.glb` | 직녀 몸, 쉬는 동작 | Tripo Studio, 발주자 계정, v3.5-20261108. 뼈대와 동작(`preset:biped:standing_relax`)도 Tripo | 2026-12-25 | 위와 같음(**요금제 확인 필요**) | 작업 번호 01a2ac83-e77d-72ca-bc01-ec846b6162f4. 248,728 → 48,000. 첫 모델은 두루마리가 손을 덮어 다시 만들었다. 저고리의 노란 얼룩은 `chars/_retouch.py` 로 지움 삼각형 |
+| `chars/simcheong.glb` | 심청 몸, 서 있는 동작 | Tripo Studio, 발주자 계정, v3.5-20261108. 뼈대와 동작(`preset:biped:idle`)도 Tripo | 2026-12-25 | 위와 같음(**요금제 확인 필요**) | 작업 번호 01a2ac81-a411-7c7c-9d14-ab6c88487289. 249,608 → 48,000 삼각형 |
+| `chars/heungbu.glb` | 흥부 몸, 서 있는 동작 | Tripo Studio, 발주자 계정, v3.5-20261108. 뼈대와 동작(`preset:biped:idle`)도 Tripo | 2026-12-25 | 위와 같음(**요금제 확인 필요**) | 작업 번호 01a2ac81-a7a7-743a-8f4e-3a3c7b3a4f13. 241,648 → 47,998 삼각형 |
+| `arms/chongtong.glb`, `arms/chongtong_far.glb` | 총통(산탄총 자리 1인칭, 인물이 드는 것) | Tripo Studio, 발주자 계정, v3.5-20261108 | 2026-12-25 | 위와 같음(**요금제 확인 필요**) | 작업 번호 01a2ac81-f279-787a-ab9f-f6fbaa4ffe8f. 149,060 → 22,000 / 5,998 삼각형 |
+| `arms/cheonbochong.glb`, `arms/cheonbochong_far.glb` | 천보총(지정사수소총 자리 1인칭, 인물이 드는 것) | Tripo Studio, 발주자 계정, v3.5-20261108 | 2026-12-25 | 위와 같음(**요금제 확인 필요**) | 작업 번호 01a2ac81-f695-7177-8a2e-ab52973bc0a6. 146,498 → 24,000 / 5,998 삼각형 |
+| `arms/club.glb` | 도깨비 방망이 | Tripo Studio, 발주자 계정, v3.5-20261108 | 2026-12-25 | 위와 같음(**요금제 확인 필요**) | 작업 번호 01a2ac81-ab3b-706b-9e57-34f001764444. 99,250 → 8,998 삼각형 |
+| `arms/harpoon.glb` | 자라 작살 | Tripo Studio, 발주자 계정, v3.5-20261108 | 2026-12-25 | 위와 같음(**요금제 확인 필요**) | 작업 번호 01a2ac82-7192-74f5-a41f-72580d46a666. 99,510 → 5,998 삼각형 |
 
 줄이기는 `chars/_reduce.mjs`. 지시문은 `docs/look/ROSTER-TRIPO.md`. 요금제가 확인되기 전에는 배포판에 넣지 않는다.
 
