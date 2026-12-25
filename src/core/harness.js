@@ -22,7 +22,7 @@ export function installHarness(ctx) {
     renderer, scene, camera, player, input, physics, world,
     stats, shotsByName, applyShot, applyDefaultView, readyPromise, mode,
     fire, viewmodel, hanji, fx, viewmodelAuditHook, albedoAuditHook, pipeline, opacityApplier,
-    hanjiPanes, tagMaskHook, audio,
+    hanjiPanes, tagMaskHook, audio, actors = null,
   } = ctx;
 
   /**
@@ -115,8 +115,11 @@ export function installHarness(ctx) {
     const sw = input.consumeWeaponSwitch();
     if (sw) fire.switchTo(sw);
     player.moveSpeedMul = fire.current.adsMoveMul; // ADS 기동성 페널티 주입
-    player.update(PHYSICS_DT);
-    fire.update(PHYSICS_DT, input.state, player.fireEye);
+    if (!actors?.playerHeld) {
+      player.update(PHYSICS_DT);
+      fire.update(PHYSICS_DT, input.state, player.fireEye);
+    }
+    actors?.step(PHYSICS_DT); // 룩 전용 싸움 (look/skirmish). 없으면 종전 그대로
     fx.update(PHYSICS_DT); // 파티클·예광·화염 수명 — 고정 스텝 (P2B §3-2)
     physics.step(PHYSICS_DT);
   }
@@ -131,6 +134,7 @@ export function installHarness(ctx) {
       // P2B §8 카메라 반동 — 렌더 오프셋 (조준 입력 상태를 오염시키지 않는다)
       camera.rotation.x += fire.camSpring.p;
       camera.rotation.y += fire.camSpring.py;
+      actors?.view(camera);
     }
     viewmodel.update(fire.current); // 카메라 확정 후 포즈 갱신 (fixed·realtime 공용)
     fx.writeInstances(camera);      // 빌보드·스트릭 행렬 (P2B)
@@ -251,6 +255,7 @@ export function installHarness(ctx) {
       hanji.reset();                // 구멍 목록·찢어짐 — 복원 이벤트 재발행
       opacityApplier?.restoreAll(); // 이벤트를 놓친 판(프로브가 유니폼을 직접 만진 경우 등)까지 부팅 상태로
       fx.reset();                   // 이월 마커 방지
+      actors?.reset();
       audio?.reset();               // P4A: 울리는 소리 정지 · 중복 억제 · 공간 재측정 (P4-BRIEF −1-B 3)
       pipeline.reset();             // TAA 히스토리·이전 VP 무효화 (P3 C1) + 노출 잠금·testOverride 층 해제·스냅 (P4B §9-5)
       viewmodel.setVisible(mode === 'realtime');

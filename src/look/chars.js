@@ -16,14 +16,14 @@ const FINGER = /Hand(Index|Middle|Ring|Pinky|Thumb)[123]$/, rad = THREE.MathUtil
 
 export async function loadChars(only) {
   const base = new URL('./chars/', import.meta.url), res = await fetch(new URL('cast.json', base)); if (!res.ok) throw new Error(`cast.json ${res.status}`);
-  const { arms, models, places } = await res.json(), L = new GLTFLoader(), used = Object.entries(models).filter(([k]) => !only || k === only).map(([, m]) => m);
-  const held = new Set(used.flatMap((m) => m.hold ?? []).map((h) => h.arm));
+  const { rules, arms, models, places } = await res.json(), L = new GLTFLoader(), used = Object.entries(models).filter(([k]) => !only || k === only).map(([, m]) => m);
+  const held = new Set(used.flatMap((m) => [...(m.hold ?? []), ...(m.play?.back ?? []), { arm: m.play?.arm }]).map((h) => h.arm));
   await Promise.all([...used, ...Object.entries(arms).filter(([k, a]) => a.file && held.has(k)).map(([, a]) => a)].map(async (m) => { m.gltf = await L.loadAsync(new URL(m.file, base).href); }));
-  return { arms, models, places };
+  return { rules, arms, models, places };
 }
 
 /** 무기 원형. 파일이 없는 것은 1인칭 카빈 메시에서 손만 뺀 것이다 */
-function armProto(def, { gun, gunMats }) {
+export function armProto(def, { gun, gunMats }) {
   if (def.proto) return def.proto;
   const o = new THREE.Group();
   if (def.gltf) { const s = def.gltf.scene, d = new THREE.Box3().setFromObject(s, true).getSize(new THREE.Vector3()); s.scale.multiplyScalar(def.length / Math.max(d.x, d.y, d.z)); o.add(s); }

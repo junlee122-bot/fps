@@ -1,20 +1,35 @@
 {
+  "rules": {
+    "playerSide": "in", "roundS": 120, "breakS": 5, "toPlayer": 0.6,
+    "damage": { "CARBINE": 27, "SHOTGUN": 11, "DMR": 62 }, "zone": { "head": 2.6, "torso": 1, "limb": 0.65, "shell": 0.35 },
+    "aim": { "first": 3.4, "settle": 0.8, "rest": 0.5, "react": [0.3, 0.62] }
+  },
   "arms": {
     "club": { "file": "../arms/club.glb", "length": 0.95 },
-    "chongtong": { "file": "../arms/chongtong_far.glb", "length": 0.95 },
-    "cheonbochong": { "file": "../arms/cheonbochong_far.glb", "length": 1.1 },
+    "chongtong": { "file": "../arms/chongtong_far.glb", "length": 0.95,
+      "grip": [0, 0.0, 0.18], "fore": [0, 0.012, -0.11], "mag": [0, 0.0, 0.04], "muzzle": [0, 0.065, -0.475], "butt": [0, -0.02, 0.45] },
+    "cheonbochong": { "file": "../arms/cheonbochong_far.glb", "length": 1.1,
+      "grip": [0, -0.02, 0.32], "fore": [0, -0.004, -0.03], "mag": [0, -0.02, 0.12], "muzzle": [0, 0.035, -0.55], "butt": [0, -0.05, 0.54] },
     "harpoon": { "file": "../arms/harpoon.glb", "length": 1.7 },
-    "carbine": {}
+    "carbine": { "grip": [0, -0.055, 0.07], "fore": [0, 0.018, -0.17], "mag": [0, -0.1, -0.065], "muzzle": [0, 0.045, -0.5], "butt": [0, 0.0, 0.36] }
   },
   "models": {
-    "dokkaebi": { "file": "dokkaebi.glb", "height": 2.05, "yawDeg": -90, "curl": { "Right": 60 }, "hold": [{ "arm": "club", "bone": "RightHand", "pos": [0.01, -0.075, 0.25], "rot": [70, 0, 0] }] },
-    "tokki": { "file": "tokki.glb", "height": 2.0, "yawDeg": -90, "curl": { "Right": 60 }, "hold": [{ "arm": "carbine", "bone": "RightHand", "pos": [0, -0.08, 0], "rot": [0, 180, 0] }] },
-    "jara": { "file": "jara.glb", "height": 1.25, "yawDeg": -90, "curl": { "Right": 60 }, "hold": [{ "arm": "harpoon", "bone": "RightHand", "pos": [0, 0.3, 0.04], "rot": [0, 0, 0] }] },
-    "kongjwi": { "file": "kongjwi.glb", "height": 1.62, "yawDeg": -90, "hold": [{ "arm": "cheonbochong", "bone": "Spine2", "pos": [0, 0, -0.2], "rot": [90, 0, 35] }] },
-    "gyeonu": { "file": "gyeonu.glb", "height": 1.79, "yawDeg": -90, "curl": { "Right": 60 }, "hold": [{ "arm": "cheonbochong", "bone": "RightHand", "pos": [0, -0.08, 0.02], "rot": [0, 180, 0] }] },
-    "jiknyeo": { "file": "jiknyeo.glb", "height": 1.62, "yawDeg": -90, "curl": { "Right": 60 }, "hold": [{ "arm": "carbine", "bone": "RightHand", "pos": [0, -0.08, 0], "rot": [0, 180, 0] }] },
-    "simcheong": { "file": "simcheong.glb", "height": 1.59, "yawDeg": -90, "curl": { "Right": 60 }, "hold": [{ "arm": "chongtong", "bone": "RightHand", "pos": [0, -0.08, 0], "rot": [0, 180, 0] }] },
-    "heungbu": { "file": "heungbu.glb", "height": 1.85, "yawDeg": -90, "curl": { "Right": 60 }, "hold": [{ "arm": "carbine", "bone": "RightHand", "pos": [0, -0.08, 0], "rot": [0, 180, 0] }] }
+    "dokkaebi": { "file": "dokkaebi.glb", "height": 2.05, "yawDeg": -90, "curl": { "Right": 60 }, "hold": [{ "arm": "club", "bone": "RightHand", "pos": [0.01, -0.075, 0.25], "rot": [70, 0, 0] }],
+      "play": { "name": "도깨비", "tall": 1.85, "armScale": 1.16, "side": "out", "arm": "carbine", "weapon": "CARBINE", "health": 130, "walk": 3.2, "sprint": 4.8, "crouch": 1.7, "radius": 0.34, "back": [{ "arm": "club", "bone": "Spine2", "pos": [0.05, -0.05, -0.24], "rot": [0, 0, 28]}]} },
+    "tokki": { "file": "tokki.glb", "height": 2.0, "yawDeg": -90, "curl": { "Right": 60 }, "hold": [{ "arm": "carbine", "bone": "RightHand", "pos": [0, -0.08, 0], "rot": [0, 180, 0] }],
+      "play": { "name": "토끼", "tall": 1.62, "side": "in", "arm": "carbine", "weapon": "CARBINE", "health": 90, "walk": 3.9, "sprint": 5.8, "crouch": 2.1, "radius": 0.3} },
+    "jara": { "file": "jara.glb", "height": 1.25, "yawDeg": -90, "curl": { "Right": 60 }, "hold": [{ "arm": "harpoon", "bone": "RightHand", "pos": [0, 0.3, 0.04], "rot": [0, 0, 0] }],
+      "play": { "name": "자라", "tall": 1.25, "stock": [0.1, 0.13], "shell": 0.21, "side": "out", "arm": "chongtong", "weapon": "SHOTGUN", "health": 110, "walk": 3.4, "sprint": 5.0, "crouch": 1.8, "radius": 0.34} },
+    "kongjwi": { "file": "kongjwi.glb", "height": 1.62, "yawDeg": -90, "hold": [{ "arm": "cheonbochong", "bone": "Spine2", "pos": [0, 0, -0.2], "rot": [90, 0, 35] }],
+      "play": { "name": "콩쥐", "tall": 1.6, "side": "in", "arm": "cheonbochong", "weapon": "DMR", "health": 100, "walk": 3.5, "sprint": 5.1, "crouch": 1.8, "radius": 0.34} },
+    "gyeonu": { "file": "gyeonu.glb", "height": 1.79, "yawDeg": -90, "curl": { "Right": 60 }, "hold": [{ "arm": "cheonbochong", "bone": "RightHand", "pos": [0, -0.08, 0.02], "rot": [0, 180, 0] }],
+      "play": { "name": "견우", "tall": 1.78, "side": "out", "arm": "cheonbochong", "weapon": "DMR", "health": 100, "walk": 3.8, "sprint": 5.4, "crouch": 2.0, "radius": 0.32} },
+    "jiknyeo": { "file": "jiknyeo.glb", "height": 1.62, "yawDeg": -90, "curl": { "Right": 60 }, "hold": [{ "arm": "carbine", "bone": "RightHand", "pos": [0, -0.08, 0], "rot": [0, 180, 0] }],
+      "play": { "name": "직녀", "tall": 1.62, "side": "out", "arm": "carbine", "weapon": "CARBINE", "health": 100, "walk": 3.5, "sprint": 5.0, "crouch": 1.8, "radius": 0.32} },
+    "simcheong": { "file": "simcheong.glb", "height": 1.59, "yawDeg": -90, "curl": { "Right": 60 }, "hold": [{ "arm": "chongtong", "bone": "RightHand", "pos": [0, -0.08, 0], "rot": [0, 180, 0] }],
+      "play": { "name": "심청", "tall": 1.6, "side": "in", "arm": "chongtong", "weapon": "SHOTGUN", "health": 90, "walk": 3.7, "sprint": 5.4, "crouch": 2.0, "radius": 0.3} },
+    "heungbu": { "file": "heungbu.glb", "height": 1.85, "yawDeg": -90, "curl": { "Right": 60 }, "hold": [{ "arm": "carbine", "bone": "RightHand", "pos": [0, -0.08, 0], "rot": [0, 180, 0] }],
+      "play": { "name": "흥부", "tall": 1.7, "side": "in", "arm": "carbine", "weapon": "CARBINE", "health": 100, "walk": 3.6, "sprint": 5.2, "crouch": 1.9, "radius": 0.32} }
   },
   "places": [
     { "who": "dokkaebi", "at": [-40.55, 0, 17.6], "look": [-41.3, 23.6], "phase": 0 },

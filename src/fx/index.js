@@ -63,7 +63,8 @@ export class FxSystem {
 
     // 2. 데칼 — 진입면. DECAL 표면은 박리로, HANJI/WATER는 제외
     // memberBox: 맞은 부재 하나의 월드 AABB — 데칼을 그 상자 밖에서 자른다(좁은 부재 번짐 방지, R4)
-    if (surf.penClass === PenClass.DECAL) {
+    if (e.onActor) { // 움직이는 몸에는 자국을 남기지 않는다
+    } else if (surf.penClass === PenClass.DECAL) {
       this.decals.addPeel(x, y, z, nx, ny, nz, e.surfaceType, e.memberBox ?? null);
     } else if (!NO_DECAL.has(e.surfaceType)) {
       this.decals.add(x, y, z, nx, ny, nz, e.surfaceType, e.memberBox ?? null);

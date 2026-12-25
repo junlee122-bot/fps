@@ -168,6 +168,8 @@ export class FireControl {
         layerIndex: i,
         /** 맞은 부재 하나의 월드 AABB(6) 또는 null — fx 데칼이 부재 밖으로 번지지 않게 자른다 */
         memberBox: L.memberBox ?? null,
+        /** 움직이는 인물이 맞았다: fx 가 데칼을 허공에 남기지 않게 한다 (look/skirmish) */
+        onActor: !!L.body?.isActor,
       });
       // 강체 층: 잔여 에너지 비례 임펄스 (P2B §8 — incidentEnergy 사용)
       if (L.body) {
@@ -176,6 +178,7 @@ export class FireControl {
         L.body.applyImpulse(dx * J, dy * J, dz * J, L.entry[0], L.entry[1], L.entry[2]);
         L.body.sleeping = false;
         L.body.sleepTimer = 0;
+        L.body.onBulletHit?.(incident, L.entry, [dx, dy, dz]); // 인물의 몸 (look/skirmish): 남은 에너지로 피해를 셈한다. 강체에는 없다
       }
       bus.emit('audio:impact', {
         surfaceType: L.surface,

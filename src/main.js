@@ -7,6 +7,7 @@
  *   seed=<uint32>  전역 RNG 시드 (기본 DEFAULT_SEED)
  *   dpr=<number>   렌더 픽셀 비율 강제 (기본 devicePixelRatio)
  *   look=<이름>    겉모습 묶음 (src/look/, 시험용). 없으면 종전 절차 재질과 하늘
+ *   play=0|1       룩 안의 4 대 4 싸움 (src/look/skirmish.js). 실시간은 켜짐이 기본, 캡처는 꺼짐이 기본. look 이 없으면 무시
  *
  * 부팅 순서: 씬·월드·BVH → 플레이어 → 프리웜(모든 샷 1프레임) →
  * 기본 뷰 복원 → ready. 프리웜이 ready에 선행하므로 플레이 중 컴파일 0이
@@ -46,6 +47,8 @@ import { loadLook, dressWorld } from './look/index.js';
 import { dressViewmodel, applyGunShader } from './look/gun.js';
 import { buildStage } from './look/stage.js';
 import { buildHud } from './look/hud.js';
+import { buildSkirmish } from './look/skirmish.js';
+import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { SHOTS, SHOTS_BY_NAME, DEFAULT_VIEW } from '../tools/shots.js';
 
 const params = new URLSearchParams(location.search);
@@ -86,7 +89,8 @@ const bootPhases = []; let _phaseT = clock.wallNowMs();
 const phase = (name) => { const t = clock.wallNowMs(); bootPhases.push({ phase: name, ms: Math.round(t - _phaseT) }); _phaseT = t; };
 phase('renderer+pipeline+sky');
 // P3 C3: 절차 재질 세트 — 부팅 시 GPU 합성(이미지 에셋 0). 소요는 프리웜 분해에 편입(PATCH-004-A)
-const look = await loadLook(params.get('look'), params.get('mood'));
+const look = await loadLook(params.get('look'), params.get('mood'), params.get('map'));
+if (look) look.play = mode === 'realtime' ? params.get('play') !== '0' : params.get('play') === '1';
 if (look) { skySystem.usePhotoSky(look.photo.sky, look.mood.sky); phase('look_load'); }
 const surfaceMaterials = createSurfaceMaterials({ renderer, look });
 phase('materials_synth');
@@ -111,9 +115,10 @@ const stats = new StatsRecorder(renderer);
 // 카메라가 씬에 있어야 카메라 자식(뷰모델)이 월드 조명으로 렌더된다 (§3 리그)
 scene.add(camera);
 
+let skirmish = null; // 룩 전용 싸움. 인물의 몸을 강체 질의에 얹는다
 const fire = new FireControl(
   (ox, oy, oz, dx, dy, dz, maxDist) => collectRayChain(physics.static, ox, oy, oz, dx, dy, dz, maxDist),
-  (ox, oy, oz, dx, dy, dz, maxDist) => physics.raycastBodies(ox, oy, oz, dx, dy, dz, maxDist),
+  (ox, oy, oz, dx, dy, dz, maxDist) => { const h = physics.raycastBodies(ox, oy, oz, dx, dy, dz, maxDist); return skirmish ? h.concat(skirmish.bodyHits(ox, oy, oz, dx, dy, dz, maxDist)) : h; },
 );
 const viewmodel = new Viewmodel(camera);
 viewmodel.setVisible(mode === 'realtime'); // 캡처는 샷 데이터가 명시할 때만 표시
@@ -142,6 +147,13 @@ if (stage) {
   for (const l of pipeline.csm.lights) l.color.setRGB(...look.mood.sunColor);
   pipeline.setGrade({ ...look.mood.grade, bandCap: 0 }); // 온색 채도 상한은 합성 재질용이다. 등불빛이 회색이 된다
   pipeline.beforeRender.push((cam) => stage.update(renderer, cam, viewmodel.root));
+}
+if (look?.play) {
+  const auto = mode === 'fixed' || params.get('play') === 'auto'; // 실시간은 화면을 눌러 마우스를 잡은 동안만 흐른다
+  skirmish = buildSkirmish({ look, clone: cloneSkinned, gunMats: surfaceMaterials.lookGun, physics, player, playerFire: fire, input, viewmodel, map: look.map, propRoot: stage.group, live: () => auto || !!document.pointerLockElement,
+    collectChain: (ox, oy, oz, dx, dy, dz, maxDist) => collectRayChain(physics.static, ox, oy, oz, dx, dy, dz, maxDist) });
+  scene.add(skirmish.group); pipeline.beforeRender.unshift(() => skirmish.pose());
+  console.info(`[boot] skirmish map=${look.map.id} nav=${skirmish.nav.count} posts=${Object.values(skirmish.hold).map((h) => h.length)} tris=${Math.round(skirmish.tris)}`); phase('skirmish');
 }
 
 // HANJI 판 등록: 가시 판(_hanji) ↔ 콜라이더(_hanji_col) 쌍의 가시 쪽
@@ -316,6 +328,7 @@ const harness = installHarness({
   readyPromise, mode,
   // P2A 배선
   fire, viewmodel, hanji, fx,
+  actors: skirmish,
   audio, // P4A: resetState 에서 audio.reset() (울리는 소리 정지·공간 재측정)
   hanjiPanes, // C2 §8: HANJI 반투과 화면 면적 → overdraw_estimate 편입
   opacityApplier, // resetState 방어선 — hanji.reset()은 더럽혀진 판만 이벤트를 쏜다 (PATCH-013-B)
@@ -352,7 +365,7 @@ finalizeSurfaceShaders({ ...surfaceMaterials.mats, FX_DEBRIS_TILE: debrisMateria
   opacityApplier.syncPaneUniforms();
   opacityApplier.assertSynced(scene); // 기본값이 남아 있으면 부팅을 실패시킨다 (조용한 렌더 오류 금지)
 }
-if (look) { for (const m of Object.values(surfaceMaterials.lookGun)) applyGunShader(m); lookGun.finish(); console.info(`[boot] look gi=${stage.patch(scene)}`); const hud = buildHud({ camera, fire }); pipeline.beforeRender.push(hud.update); window.__look = { fire, viewmodel, camera, stage, hud }; } // CSM 패치 뒤 (시험 룩 전용)
+if (look) { for (const m of Object.values(surfaceMaterials.lookGun)) applyGunShader(m); lookGun.finish(); console.info(`[boot] look gi=${stage.patch(scene)}`); const hud = buildHud({ camera, fire, game: skirmish }); pipeline.beforeRender.push(hud.update); window.__look = { fire, viewmodel, camera, stage, hud, skirmish }; } // CSM 패치 뒤 (시험 룩 전용)
 window.__materials = surfaceMaterials.synth; // { ms, breakdown } — 부팅 분해 계측 (profile 편입)
 window.__bootPhases = bootPhases; // 부팅 단계별 ms (렌더러·합성·월드·프리웜·웜렌더) — clock.markBootDone 직전까지
 fx.prewarmSpawn(camera); // fx 머티리얼 전 종 컴파일 보증 (P2B §6)
