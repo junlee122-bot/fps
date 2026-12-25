@@ -44,6 +44,8 @@ import { HanjiOccluders } from './materials/hanji-occluders.js';
 import { FxSystem } from './fx/index.js';
 import { loadLook, dressWorld } from './look/index.js';
 import { dressViewmodel, applyGunShader } from './look/gun.js';
+import { buildStage } from './look/stage.js';
+import { buildHud } from './look/hud.js';
 import { SHOTS, SHOTS_BY_NAME, DEFAULT_VIEW } from '../tools/shots.js';
 
 const params = new URLSearchParams(location.search);
@@ -84,8 +86,8 @@ const bootPhases = []; let _phaseT = clock.wallNowMs();
 const phase = (name) => { const t = clock.wallNowMs(); bootPhases.push({ phase: name, ms: Math.round(t - _phaseT) }); _phaseT = t; };
 phase('renderer+pipeline+sky');
 // P3 C3: 절차 재질 세트 — 부팅 시 GPU 합성(이미지 에셋 0). 소요는 프리웜 분해에 편입(PATCH-004-A)
-const look = await loadLook(params.get('look'));
-if (look) { skySystem.usePhotoSky(look.photo.sky, look.sky); phase('look_load'); }
+const look = await loadLook(params.get('look'), params.get('mood'));
+if (look) { skySystem.usePhotoSky(look.photo.sky, look.mood.sky); phase('look_load'); }
 const surfaceMaterials = createSurfaceMaterials({ renderer, look });
 phase('materials_synth');
 const world = buildWorld(scene, physics, surfaceMaterials);
@@ -135,6 +137,12 @@ const viewmodelMaterials = surfaceMaterials.viewmodel; // materials 가 같은 �
 }
 const lookGun = look ? dressViewmodel({ look, viewmodel, camera, mats: surfaceMaterials.lookGun, adsOf: () => fire.current.adsBlend }) : null;
 if (lookGun) pipeline.beforeRender.push(lookGun.update);
+const stage = look ? buildStage({ look, scene, mats: surfaceMaterials.mats, gunMats: surfaceMaterials.lookGun, clock }) : null; // 눈에만 보이는 소품·불빛 (충돌체 없음)
+if (stage) {
+  for (const l of pipeline.csm.lights) l.color.setRGB(...look.mood.sunColor);
+  pipeline.setGrade({ ...look.mood.grade, bandCap: 0 }); // 온색 채도 상한은 합성 재질용이다. 등불빛이 회색이 된다
+  pipeline.beforeRender.push((cam) => stage.update(renderer, cam, viewmodel.root));
+}
 
 // HANJI 판 등록: 가시 판(_hanji) ↔ 콜라이더(_hanji_col) 쌍의 가시 쪽
 const hanjiPanes = new Map();
@@ -234,6 +242,7 @@ function applySunRawForAudit(sun, hemi) {
 }
 
 function applyShot(shot, opts = {}) {
+  if (stage) shot = stage.relight(shot);
   camera.position.set(...shot.cam.pos);
   camera.lookAt(...shot.cam.target);
   camera.fov = shot.cam.fov;
@@ -262,9 +271,10 @@ function applyShot(shot, opts = {}) {
 }
 
 function applyDefaultView() {
-  applySunConfig(lighting, DEFAULT_VIEW.sun, DEFAULT_VIEW.hemi);
-  setHanjiTransmit(DEFAULT_VIEW.sun.intensity);
-  for (const l of world.lanternLights) l.intensity = DEFAULT_VIEW.lantern;
+  const view = stage ? stage.relight(DEFAULT_VIEW) : DEFAULT_VIEW;
+  applySunConfig(lighting, view.sun, view.hemi, view.fog);
+  setHanjiTransmit(view.sun.intensity);
+  for (const l of world.lanternLights) l.intensity = view.lantern;
   camera.fov = 70;
   camera.updateProjectionMatrix();
   player.applyCamera(camera);
@@ -342,7 +352,7 @@ finalizeSurfaceShaders({ ...surfaceMaterials.mats, FX_DEBRIS_TILE: debrisMateria
   opacityApplier.syncPaneUniforms();
   opacityApplier.assertSynced(scene); // 기본값이 남아 있으면 부팅을 실패시킨다 (조용한 렌더 오류 금지)
 }
-if (look) { for (const m of Object.values(surfaceMaterials.lookGun)) applyGunShader(m); window.__look = { fire, viewmodel, camera }; } // CSM 패치 뒤 (시험 룩 전용)
+if (look) { for (const m of Object.values(surfaceMaterials.lookGun)) applyGunShader(m); console.info(`[boot] look gi=${stage.patch(scene)}`); const hud = buildHud({ camera, fire }); pipeline.beforeRender.push(hud.update); window.__look = { fire, viewmodel, camera, stage, hud }; } // CSM 패치 뒤 (시험 룩 전용)
 window.__materials = surfaceMaterials.synth; // { ms, breakdown } — 부팅 분해 계측 (profile 편입)
 window.__bootPhases = bootPhases; // 부팅 단계별 ms (렌더러·합성·월드·프리웜·웜렌더) — clock.markBootDone 직전까지
 fx.prewarmSpawn(camera); // fx 머티리얼 전 종 컴파일 보증 (P2B §6)

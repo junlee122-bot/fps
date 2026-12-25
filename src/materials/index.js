@@ -503,6 +503,8 @@ export function createSurfaceMaterials({ renderer, look = null }) {
     m.userData.albedoLum = tex.albedoLum;
     m.userData.surface = { mode: 'tri', recipe: v.of };
     m.userData.surfaceOpts = { ...RECIPES[v.of].shader, ...v.shader };
+    if (v.double) m.side = THREE.DoubleSide;
+    if (v.emissive) { m.emissive = new THREE.Color(...v.emissive); m.emissiveIntensity = 0; }
     mats[key] = m;
   }
   // 1인칭 총과 손 (src/look/gun.js 가 메시에 붙인다). 셰이더 패치는 CSM 뒤 applyGunShader
@@ -511,6 +513,7 @@ export function createSurfaceMaterials({ renderer, look = null }) {
     const tex = packer.pack(`GUN_${key}`, look.photo.sets[v.photo.set], v.photo);
     const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1.0, metalness: v.metal, map: tex.map, normalMap: tex.normalMap, roughnessMap: tex.ormMap });
     m.name = `GUN_${key}`; m.userData.albedoLum = tex.albedoLum; m.userData.gun = v;
+    if (v.emissive) { m.emissive = new THREE.Color(...v.emissive); m.emissiveIntensity = 0; }
     lookGun[key] = m;
   }
   packer?.dispose(look.photo);

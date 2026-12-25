@@ -45,6 +45,25 @@ export const TRIAL1 = Object.freeze({
       shader: { scale: 1 / 1.9, pom: true, pomScale: 0.03, wear: false, macro: 0.15, groundAo: false, photo: { grime: GRIME } } },
     GRANITE_BLOCK: { of: 'GRANITE', photo: { set: 'block', lum: 0.33, tint: lin(0xa8a59c), contrast: 0.9, chroma: 0.8, normal: 1.0 },
       shader: { scale: 1 / 1.96, pom: true, pomScale: 0.018, wearColor: C(0xb4b1a8), wearAmount: 0.3, macro: 0.10, photo: { grime: GRIME } } },
+    /* 소품 (props.js). 표면 태그가 없다: 눈에만 보인다. of 는 셰이더 기본값을 빌려 올 재질 */
+    PAVING: { of: 'GRANITE', photo: { set: 'hewn', lum: 0.27, tint: lin(0xa39c90), contrast: 0.9, chroma: 0.8, rough: 1.2, normal: 1.0 }, shader: { scale: 1 / 1.1, pom: false, wear: false, macro: 0.12, photo: {} } },
+    TIMBER: { of: 'WOOD_COLUMN', photo: { set: 'timber', lum: 0.16, tint: lin(0x86705a), contrast: 1.0, chroma: 0.8, rough: 1.4, normal: 1.0 }, shader: { scale: 1 / 0.7, wear: false, photo: { grain: true } } },
+    BARK: { of: 'WOOD_COLUMN', photo: { set: 'wall', lum: 0.11, tint: lin(0x7d5038), contrast: 1.4, chroma: 0.8, rough: 1.4, normal: 1.6 }, shader: { scale: 1 / 1.3, wear: false, photo: {} } },
+    STRAW: { of: 'THATCH', photo: { set: 'thatch', lum: 0.34, tint: lin(0xbfa368), contrast: 1.1, chroma: 0.95 }, shader: { scale: 1 / 0.7, pom: false, photo: {} } },
+    JAR: { of: 'GRANITE', photo: { set: 'tile', lum: 0.040, tint: lin(0x4a3024), contrast: 1.6, chroma: 0.8, rough: 0.50, normal: 0.6 }, shader: { scale: 1 / 0.9, pom: false, wear: false, photo: {} } },
+    IRON: { of: 'GRANITE', photo: { set: 'tile', lum: 0.030, tint: lin(0x3a3634), contrast: 1.6, chroma: 0.6, rough: 1.0, normal: 1.0 }, shader: { scale: 1 / 0.6, pom: false, wear: false, photo: {} } },
+    CHAR: { of: 'WOOD_COLUMN', photo: { set: 'timber', lum: 0.022, tint: lin(0x2c2724), contrast: 1.2, chroma: 0.5, rough: 1.5, normal: 1.2 }, shader: { scale: 1 / 0.4, wear: false, photo: { grain: true } } },
+    SILK_RED: { of: 'THATCH', double: true, photo: { set: 'linen', lum: 0.095, tint: lin(0xa3261c), contrast: 0.9, chroma: 1.1, rough: 1.0, normal: 0.8 }, shader: { scale: 1 / 0.8, pom: false, macro: 0.05, photo: {} } },
+    SILK_BLUE: { of: 'THATCH', double: true, photo: { set: 'linen', lum: 0.060, tint: lin(0x24457c), contrast: 0.9, chroma: 1.1, rough: 1.0, normal: 0.8 }, shader: { scale: 1 / 0.8, pom: false, macro: 0.05, photo: {} } },
+    SILK_GOLD: { of: 'THATCH', double: true, photo: { set: 'linen', lum: 0.33, tint: lin(0xd9a53a), contrast: 0.8, chroma: 1.0, rough: 0.9, normal: 0.6 }, shader: { scale: 1 / 0.8, pom: false, macro: 0.05, photo: {} } },
+    // 청사초롱: 붉은 몸에 푸른 단. 불을 켜면 비단이 안에서 비친다
+    FELT: { of: 'THATCH', double: true, photo: { set: 'linen', lum: 0.022, tint: lin(0x24242c), contrast: 0.9, chroma: 0.8, rough: 1.0, normal: 0.9 }, shader: { scale: 1 / 0.6, pom: false, macro: 0.05, photo: {} } },
+    BOOT: { of: 'THATCH', photo: { set: 'leather', lum: 0.045, tint: lin(0x4a3a30), contrast: 1.2, chroma: 0.8, rough: 0.8, normal: 1.0 }, shader: { scale: 1 / 0.4, pom: false, macro: 0.05, photo: {} } },
+    COTTON: { of: 'THATCH', double: true, photo: { set: 'linen', lum: 0.50, tint: lin(0xe0d8c6), contrast: 0.9, chroma: 0.9, rough: 1.0, normal: 0.8 }, shader: { scale: 1 / 0.8, pom: false, macro: 0.05, photo: {} } },
+    MEJU: { of: 'EARTH_WALL', photo: { set: 'clay', lum: 0.13, tint: lin(0x8a5a34), contrast: 1.8, chroma: 0.9, rough: 1.0, normal: 1.6 }, shader: { scale: 1 / 0.5, pom: false, wear: false, photo: {} } },
+    GREENS: { of: 'THATCH', photo: { set: 'thatch', lum: 0.11, tint: lin(0x66683c), contrast: 1.3, chroma: 0.9 }, shader: { scale: 1 / 0.5, pom: false, photo: {} } },
+    LAMP_RED: { of: 'THATCH', emissive: [1.0, 0.17, 0.035], photo: { set: 'linen', lum: 0.13, tint: lin(0xb52a1e), contrast: 0.7, chroma: 1.0, rough: 1.0, normal: 0.5 }, shader: { scale: 1 / 0.3, pom: false, macro: 0, photo: {} } },
+    LAMP_BLUE: { of: 'THATCH', emissive: [0.03, 0.10, 0.30], photo: { set: 'linen', lum: 0.070, tint: lin(0x25508c), contrast: 0.7, chroma: 1.0, rough: 1.0, normal: 0.5 }, shader: { scale: 1 / 0.3, pom: false, macro: 0, photo: {} } },
   },
   assign: [
     [/^wall_g_/, 'GRANITE_WALL'],
@@ -58,6 +77,8 @@ export const TRIAL1 = Object.freeze({
     // 옻칠: 붉은 기가 도는 짙은 밤색, 매끈하다
     WOOD: { photo: { set: 'lacquer', lum: 0.045, tint: lin(0x6a2a1a), contrast: 1.0, chroma: 0.9, rough: 0.62, normal: 0.7 }, metal: 0.0, wear: { color: C(0x7d5434), rough: 0.6, metal: 0.0 } },
     BRASS: { photo: { set: 'tile', lum: 0.40, tint: lin(0xc09a52), contrast: 1.7, chroma: 1.0, rough: 0.62, normal: 0.8 }, metal: 1.0, wear: { color: C(0xe6c987), rough: 0.25, metal: 1.0 } },
+    // 나전(자개): 청록으로 어른거리는 전복 껍데기. 밤에는 불빛처럼 읽힌다
+    NACRE: { emissive: [0.05, 0.62, 0.60], photo: { set: 'plaster', lum: 0.42, tint: lin(0xa8d8d0), contrast: 1.2, chroma: 1.0, rough: 0.28, normal: 0.5 }, metal: 0.1, wear: null },
     LEATHER: { photo: { set: 'leather', lum: 0.026, tint: lin(0x3d322b), contrast: 1.2, chroma: 0.7, rough: 0.95, normal: 1.6 }, metal: 0.0, wear: null },
     // 무명 소매. 보조색 = 쪽빛 토시
     CLOTH: { photo: { set: 'linen', lum: 0.50, tint: lin(0xd8d0c0), contrast: 1.3, chroma: 0.6, rough: 1.2, normal: 1.4 }, metal: 0.0, wear: null, alt: C(0x26344a) },
@@ -66,15 +87,35 @@ export const TRIAL1 = Object.freeze({
   gunFov: 54,
   /** 허리 자세에서 더하는 위치 (m). 조준 자세에는 0 */
   gunHip: [-0.035, 0.030, -0.03],
-  sky: {
-    /** 하늘 산란광 / 태양 직사광(수평면) 비: 맑은 낮 0.2, 구름 낀 낮 0.5 안팎. 그늘이 읽히는 쪽으로 잡았다 */
-    /** 하늘 사진의 어두운 천정을 들어 올리는 지수 (1 = 원본). 고도 1.5km 남아공의 짙은 하늘을 한국 하늘 쪽으로 옮긴다 */
-    lift: 0.62,
-    diffuseRatio: 0.44,
-    /** 마당이 되쏘는 빛: 처마 밑과 공포를 아래에서 밝힌다. 0.6 = 건물 그늘 몫을 뺀 값 */
-    groundAlbedo: lin(0xb7a487), groundVisible: 0.6,
-    envDesat: 0.25,
-    /** 먼 산 봉우리 [방위(도, 0=북), 높이(도), 폭(도)]: 북서에 주산, 북동에 낮은 봉 */
-    peaks: [[-40, 12.0, 13], [-18, 7.5, 12], [20, 8.0, 15], [44, 6.0, 14]],
+  /** 빛이 해에 묶여 구워져 있으므로, 이 룩에서는 샷의 해·하늘빛·안개·등불을 때(mood) 값으로 바꿔 건다. ?mood=day | night */
+  moods: {
+    // 늦은 오후: 서쪽에서 비스듬히 드는 해. 벽마다 볕과 그늘이 갈린다
+    day: {
+      sun: { elev: 36, azim: 224, intensity: 4.6 }, sunColor: [1.0, 0.83, 0.62], hemi: 0.55, lantern: 0, fog: { density: 0.0008 },
+      grade: { contrast: 1.40, pivot: 0.40, saturation: 1.16, shadowDesat: 0.95, splitAmount: 0.035 },
+      lamp: { lit: false, emissive: 0.10 }, wet: 0, nacre: 0.25, gunFill: 1.15,
+      sky: {
+        file: 'sky',
+        /** 하늘 사진의 어두운 천정을 들어 올리는 지수 (1 = 원본). 고도 1.5km 남아공의 짙은 하늘을 한국 하늘 쪽으로 옮긴다 */
+        lift: 0.72,
+        /** 하늘 산란광 / 태양 직사광(수평면) 비. 맑은 날 해가 낮을수록 커진다 */
+        diffuseRatio: 0.34,
+        /** 마당이 되쏘는 빛 (환경 반사용). 0.6 = 건물 그늘 몫을 뺀 값 */
+        groundAlbedo: lin(0xb7a487), groundVisible: 0.6, envDesat: 0.15,
+        /** 먼 산 봉우리 [방위(도, 0=북), 높이(도), 폭(도)]: 북서에 주산, 북동에 낮은 봉 */
+        peaks: [[-40, 12.0, 13], [-18, 7.5, 12], [20, 8.0, 15], [44, 6.0, 14]],
+      },
+    },
+    // 비 갠 밤: 먹구름 사이 달빛(북동, 역광), 청사초롱과 화톳불, 젖은 마당
+    night: {
+      sun: { elev: 32, azim: 38, intensity: 0.55 }, sunColor: [0.50, 0.68, 1.0], hemi: 0.55, lantern: 5, fog: { density: 0.0042, heightFalloff: 0.10 },
+      grade: { contrast: 1.24, pivot: 0.36, saturation: 1.10, shadowDesat: 1.0, splitAmount: 0.03 },
+      lamp: { lit: true, emissive: 1.9, candela: 5.0, fire: 16.0, color: [1.0, 0.50, 0.18], fireColor: [1.0, 0.42, 0.12] }, wet: 1, nacre: 3.2, gunFill: 3.6, gunSpec: 2.6,
+      sky: {
+        file: 'sky_storm', lift: 1.55, tint: [0.62, 0.86, 1.30], skyIrradiance: 0.16,
+        groundAlbedo: lin(0x4d4a45), groundVisible: 0.6, envDesat: 0.0,
+        peaks: [[-40, 12.0, 13], [-18, 7.5, 12], [20, 8.0, 15], [44, 6.0, 14]],
+      },
+    },
   },
 });

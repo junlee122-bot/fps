@@ -35,6 +35,9 @@ const VERT_MAIN = /* glsl */`
     vec3 swn = objectNormal;
     #ifdef USE_INSTANCING
       swp = instanceMatrix * swp;
+      #ifdef SURF_PHOTO
+        { mat3 si = mat3(instanceMatrix); swn /= vec3(dot(si[0], si[0]), dot(si[1], si[1]), dot(si[2], si[2])); } // 축마다 다른 배율(소품)의 법선
+      #endif
       swn = mat3(instanceMatrix) * swn;
     #endif
     swp = modelMatrix * swp;

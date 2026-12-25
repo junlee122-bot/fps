@@ -8,6 +8,7 @@
  * 그늘은 전체를 BVH 에 넣고 정점마다 반구로 광선을 쏴서 굽는다 (외부 소재 없음, 난수 없음).
  */
 import { writeFileSync } from 'node:fs';
+import { cone, smin, mesh, grad } from '../_shape.mjs';
 import * as THREE from 'three';
 import { PhysicsWorld } from '../../physics/index.js';
 
@@ -191,13 +192,15 @@ const rot = (g, rx = 0, ry = 0, rz = 0, c = V(0, 0, 0)) => { g.translate(-c.x, -
   s.moveTo(-0.020, -0.0022); s.quadraticCurveTo(-0.0165, -0.0035, -0.0125, -0.0012); s.absarc(c[3][0], c[3][1], c[3][2], Math.PI, 0.5, true); s.absarc(c[0][0], c[0][1] + 0.0010, c[0][2], 2.6, 0.55, true); s.absarc(c[1][0], c[1][1], c[1][2], 2.3, 0.4, true); s.absarc(c[2][0], c[2][1], c[2][2], 2.0, -0.6, true); s.quadraticCurveTo(0.012, -0.0052, 0.004, -0.0040); s.quadraticCurveTo(-0.008, -0.0060, -0.020, -0.0022);
   const g = side(s, 0.0012, 0.0004, { seg: 1, curve: 5 }); g.translate(-0.01775, 0.0425, -0.040); put('BRASS', g);
 }
+// 나전 상감: 조준경 받침 옆과 뒤, 몸통 옆, 뒤 마개 고리. 어둠 속에서 은은히 빛난다
+{
+  for (let i = 0; i < 4; i++) put('NACRE', box(0.0010, 0.0050, 0.0082, -0.0152, 0.0735, -0.0420 + i * 0.0116, 0.0002), { wear: false });
+  for (const x of [-0.0092, 0, 0.0092]) put('NACRE', box(0.0076, 0.0046, 0.0010, x, 0.0728, 0.0062, 0.0002), { wear: false });
+  for (let i = 0; i < 5; i++) put('NACRE', rot(box(0.0010, 0.0052, 0.0052, -0.01775, 0.0290, 0.0060 + i * 0.0096, 0.0002), Math.PI / 4, 0, 0, V(-0.01775, 0.0290, 0.0060 + i * 0.0096)), { wear: false });
+  put('NACRE', turn([[0.0898, 0.0072], [0.0912, 0.0072], [0.0912, 0.0098], [0.0898, 0.0098], [0.0898, 0.0072]], 0.0400, 18), { wear: false });
+}
 
 /* ---------------------------------------------------------------- 손: 거리장 + 표면망 */
-const cone = (a, b, ra, rb) => { // 양 끝 반지름이 다른 캡슐
-  const ba = b.clone().sub(a), l2 = ba.lengthSq();
-  return (p) => { const x = p.x - a.x, y = p.y - a.y, z = p.z - a.z; const h = Math.min(1, Math.max(0, (x * ba.x + y * ba.y + z * ba.z) / l2)); return Math.hypot(x - ba.x * h, y - ba.y * h, z - ba.z * h) - (ra + (rb - ra) * h); };
-};
-const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; };
 const chain = (pts, rs, k = 0.004) => { const cs = []; for (let i = 0; i < pts.length - 1; i++) cs.push(cone(pts[i], pts[i + 1], rs[i], rs[i + 1])); return (p) => cs.reduce((d, f) => (d === null ? f(p) : smin(d, f(p), k)), null); };
 /** 손 = 손바닥 묶음(부드럽게) + 손가락(사이 골이 남게 좁게 섞는다) */
 function handField(palm, fingers) {
@@ -207,32 +210,6 @@ function handField(palm, fingers) {
     return smin(d, f, 0.009);
   };
 }
-/** 표면망(surface nets): 격자 칸마다 정점 하나, 법선은 거리장 기울기 */
-function mesh(field, lo, hi, s) {
-  const nx = Math.ceil((hi.x - lo.x) / s) + 1, ny = Math.ceil((hi.y - lo.y) / s) + 1, nz = Math.ceil((hi.z - lo.z) / s) + 1, F = new Float32Array(nx * ny * nz), id = (i, j, k) => i + nx * (j + ny * k), p = V(0, 0, 0);
-  for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) F[id(i, j, k)] = field(p.set(lo.x + i * s, lo.y + j * s, lo.z + k * s));
-  const vid = new Int32Array(nx * ny * nz).fill(-1), vs = [];
-  const E = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
-  for (let k = 0; k < nz - 1; k++) for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
-    const c = []; for (let q = 0; q < 8; q++) c.push(F[id(i + (q & 1), j + ((q >> 1) & 1), k + (q >> 2))]);
-    let n = 0, x = 0, y = 0, z = 0;
-    for (const [a, b] of E) if ((c[a] < 0) !== (c[b] < 0)) { const t = c[a] / (c[a] - c[b]); x += (a & 1) + t * ((b & 1) - (a & 1)); y += ((a >> 1) & 1) + t * (((b >> 1) & 1) - ((a >> 1) & 1)); z += (a >> 2) + t * ((b >> 2) - (a >> 2)); n++; }
-    if (!n) continue;
-    vid[id(i, j, k)] = vs.length; const v = V(lo.x + (i + x / n) * s, lo.y + (j + y / n) * s, lo.z + (k + z / n) * s);
-    for (let it = 0; it < 3; it++) { const g = grad(field, v), d = field(v); v.addScaledVector(g, -d); } // 표면으로 당긴다
-    vs.push(v);
-  }
-  const pos = [], nrm = [], quad = (a, b, c, d) => { for (const q of [a, b, c, a, c, d]) { const v = vs[q], g = grad(field, v); pos.push(v.x, v.y, v.z); nrm.push(g.x, g.y, g.z); } };
-  for (let k = 1; k < nz - 1; k++) for (let j = 1; j < ny - 1; j++) for (let i = 1; i < nx - 1; i++) {
-    const a = F[id(i, j, k)] < 0;
-    if (a !== (F[id(i + 1, j, k)] < 0)) { const q = [vid[id(i, j - 1, k - 1)], vid[id(i, j, k - 1)], vid[id(i, j, k)], vid[id(i, j - 1, k)]]; quad(...(a ? q : q.reverse())); }
-    if (a !== (F[id(i, j + 1, k)] < 0)) { const q = [vid[id(i - 1, j, k - 1)], vid[id(i - 1, j, k)], vid[id(i, j, k)], vid[id(i, j, k - 1)]]; quad(...(a ? q : q.reverse())); }
-    if (a !== (F[id(i, j, k + 1)] < 0)) { const q = [vid[id(i - 1, j - 1, k)], vid[id(i, j - 1, k)], vid[id(i, j, k)], vid[id(i - 1, j, k)]]; quad(...(a ? q : q.reverse())); }
-  }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3)); return g;
-}
-const _g = V(0, 0, 0), _q = V(0, 0, 0);
-function grad(f, v) { const e = 0.0004; _g.set(f(_q.set(v.x + e, v.y, v.z)) - f(_q.set(v.x - e, v.y, v.z)), f(_q.set(v.x, v.y + e, v.z)) - f(_q.set(v.x, v.y - e, v.z)), f(_q.set(v.x, v.y, v.z + e)) - f(_q.set(v.x, v.y, v.z - e))); return _g.clone().normalize(); }
 /** 소매: 축을 따라 두른 관. 주름은 사인 여러 겹 */
 function sleeve(a, b, r0, r1, { folds = 0.004, n = 22, m = 26, seed = 1, flat = 1, lip = true, quilt = 0 } = {}) {
   const ax = b.clone().sub(a).normalize(), u = V(0, 1, 0).cross(ax).normalize(), v = ax.clone().cross(u), L = a.distanceTo(b), P = [];
@@ -282,7 +259,7 @@ function arm(W, E, seed) {
 }
 
 /* ---------------------------------------------------------------- 법선(면적 가중), 마모, uv, 그늘 */
-const UV = { STEEL: 0.22, BRIGHT: 0.16, POLY: 0.16, WOOD: 0.34, BRASS: 0.20, LEATHER: 0.16, CLOTH: 0.14 };
+const UV = { STEEL: 0.22, BRIGHT: 0.16, POLY: 0.16, WOOD: 0.34, BRASS: 0.20, NACRE: 0.05, LEATHER: 0.16, CLOTH: 0.14 };
 const world = new PhysicsWorld();
 let tris = 0; const perMat = {};
 for (const p of parts) {
@@ -323,7 +300,7 @@ function shade(x, y, z, nx, ny, nz) {
   }
   const v = open / RAYS.length; cache.set(k, v); return v;
 }
-const t0 = performance.now(), order = ['STEEL', 'BRIGHT', 'POLY', 'WOOD', 'BRASS', 'LEATHER', 'CLOTH'], groups = [], chunks = []; let base = 0;
+const t0 = performance.now(), order = ['STEEL', 'BRIGHT', 'POLY', 'WOOD', 'BRASS', 'NACRE', 'LEATHER', 'CLOTH'], groups = [], chunks = []; let base = 0;
 for (const mat of order) {
   let buried = 0; const vmap = new Map(), P = [], N = [], T = [], D = [], idx = []; const s = 1 / UV[mat];
   for (const p of parts) if (p.mat === mat) for (let t = 0; t < p.pos.length / 9; t++) {

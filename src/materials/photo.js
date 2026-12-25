@@ -53,7 +53,7 @@ async function loadTexture(file, colorSpace) {
 }
 
 /** 쓰는 재질과 하늘을 한꺼번에 받는다 (부팅 전에 1회) */
-export async function loadPhotoSet(names) {
+export async function loadPhotoSet(names, skyName = 'sky') {
   const sets = {};
   const jobs = names.map(async (n) => {
     const [a, nn, m] = await Promise.all([
@@ -61,7 +61,7 @@ export async function loadPhotoSet(names) {
     sets[n] = { a, n: nn, m, meta: manifest.sets[n] };
   });
   let sky = null;
-  jobs.push(loadTexture('sky', THREE.NoColorSpace).then((t) => { t.wrapT = THREE.ClampToEdgeWrapping; sky = { texture: t, meta: manifest.sky }; }));
+  jobs.push(loadTexture(skyName, THREE.NoColorSpace).then((t) => { t.wrapT = THREE.ClampToEdgeWrapping; sky = { texture: t, meta: manifest.skies[skyName] }; }));
   await Promise.all(jobs);
   return { sets, sky };
 }

@@ -19,6 +19,7 @@ const MIME = {
   '.css': 'text/css',
   '.png': 'image/png',
   '.webp': 'image/webp',
+  '.glb': 'model/gltf-binary',
   '.map': 'application/json',
   '.wasm': 'application/wasm',
 };

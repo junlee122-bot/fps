@@ -24,6 +24,12 @@ function liftedIrradiance(img, lift) {
   return sum;
 }
 
+/** 수평면이 받는 직사광과 하늘빛. skyIrradiance 를 주면(밤) 태양에 묶지 않는다. 빛 굽기(look/gi/_bake.mjs)도 이 값을 쓴다 */
+export function photoSkyLight(sun, cfg) {
+  const direct = sun.intensity * Math.sin(THREE.MathUtils.degToRad(Math.max(sun.elev, 1)));
+  return { direct, sky: cfg.skyIrradiance ?? cfg.diffuseRatio * Math.max(direct, 0.6) }; // 0.6: 낮은 해, 실내 샷에서도 하늘이 꺼지지 않게
+}
+
 export function createPhotoDome({ texture, meta }, cfg, envDesat, visible) {
   texture.generateMipmaps = true; texture.minFilter = THREE.LinearMipmapLinearFilter; texture.needsUpdate = true;
   const mat = new THREE.ShaderMaterial({
@@ -35,7 +41,7 @@ export function createPhotoDome({ texture, meta }, cfg, envDesat, visible) {
       uPeaks: { value: Array.from({ length: MAX_PEAKS }, (_, i) => {
         const p = cfg.peaks?.[i]; return p ? new THREE.Vector3(...p.map((d) => THREE.MathUtils.degToRad(d))) : new THREE.Vector3(0, 0, 1);
       }) },
-      uSunLight: { value: 1 }, uLift: { value: cfg.lift ?? 1 },
+      uSunLight: { value: 1 }, uLift: { value: cfg.lift ?? 1 }, uTint: { value: new THREE.Vector3(...(cfg.tint ?? [1, 1, 1])) },
     },
     vertexShader: /* glsl */`
       out vec3 vWorldPos;
@@ -50,7 +56,7 @@ export function createPhotoDome({ texture, meta }, cfg, envDesat, visible) {
       in vec3 vWorldPos;
       layout(location = 0) out vec4 oColor;
       uniform sampler2D tSky; uniform vec3 sunPosition, uGround, uPeaks[${MAX_PEAKS}];
-      uniform float uSkyGain, uSunU, envDesat, visibleDome, uSunLight, uLift;
+      uniform vec3 uTint; uniform float uSkyGain, uSunU, envDesat, visibleDome, uSunLight, uLift;
       const float TAU = 6.283185307179586;
       uint lb(uint x) { x ^= x >> 16u; x *= 0x7feb352du; x ^= x >> 15u; x *= 0x846ca68bu; x ^= x >> 16u; return x; }
       float h2(ivec2 p, uint s) { return float(lb(uint(p.x + 8192) * 0x9E3779B1u ^ uint(p.y + 8192) * 0x85EBCA77u ^ s)) / 4294967296.0; }
@@ -76,7 +82,7 @@ export function createPhotoDome({ texture, meta }, cfg, envDesat, visible) {
         vec3 e = textureLod(tSky, uv, lod).rgb;
         e *= e;                                         // sqrt 부호화 풀기
         float l = max(dot(e, vec3(0.2126, 0.7152, 0.0722)), 1e-4);
-        return e * (pow(l, uLift) / l) * uSkyGain;      // 색은 두고 밝기 폭만 줄인다
+        return e * (pow(l, uLift) / l) * uSkyGain * uTint;      // 색은 두고 밝기 폭만 줄인다
       }
       void main() {
         vec3 d = normalize(vWorldPos - cameraPosition);
@@ -132,13 +138,12 @@ export function createPhotoDome({ texture, meta }, cfg, envDesat, visible) {
   const El = liftedIrradiance(texture.image, cfg.lift ?? 1);
   /** 샷 태양에 맞춰 하늘 밝기와 지면 반사광을 정한다 (샷 구성의 순수 함수) */
   mat.userData.setSun = (sun) => {
-    const direct = sun.intensity * Math.sin(THREE.MathUtils.degToRad(Math.max(sun.elev, 1)));
-    const ref = Math.max(direct, 0.6); // 낮은 해, 실내 샷에서도 하늘이 꺼지지 않게
+    const { direct, sky } = photoSkyLight(sun, cfg);
     const u = mat.uniforms;
-    u.uSkyGain.value = (cfg.diffuseRatio * ref) / El;
-    const bounce = (direct + cfg.diffuseRatio * ref) * cfg.groundVisible / Math.PI;
+    u.uSkyGain.value = sky / El;
+    const bounce = (direct + sky) * cfg.groundVisible / Math.PI;
     u.uGround.value.setRGB(...cfg.groundAlbedo.map((v) => v * bounce));
-    u.uSunLight.value = (direct * 1.1 + cfg.diffuseRatio * ref) / Math.PI;
+    u.uSunLight.value = (direct * 1.1 + sky) / Math.PI;
   };
   return mat;
 }

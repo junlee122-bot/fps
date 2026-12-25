@@ -73,6 +73,9 @@
 **근거:** 발주자가 마당 시험 제작을 승인하면서("마당 시험 제작 시작", 2026-12-25) 이 시험에 한해 배경에 무료 사진 재질을 허용했다.
 위 PATCH-010/011 의 "건축·머티리얼·하늘은 절차 생성 유지"는 **본편에서 그대로 유효하다.** 본편 채택은 시험 결과를 본 뒤 발주자가 따로 정한다.
 
+**추가 결정 (2026-12-25, 발주자):** "아트 에셋 풀기도 해줄게. 쓸 수 있는 에셋들은 다 사용해봐". 3D 모델과 텍스처까지 외부 무료 에셋을 허용한다.
+라이선스를 확인한 것만 쓰고 한 줄씩 적는 규칙은 그대로다. 지금은 시험 룩에만 들어 있고, 본편 화면은 아직 종전 그대로다.
+
 **범위:** URL 에 `?look=trial1` 을 줄 때만 내려받고 쓴다. 주지 않으면 이 파일들은 요청되지 않고 화면도 종전과 같다.
 
 **라이선스 확인:** `polyhaven.com/license`. 전 에셋 CC0 1.0, 상업적 사용 가능, 출처 표기 의무 없음(저작자는 예의로 적는다).
@@ -92,9 +95,42 @@
 | `photo/leather_*.webp` | 1인칭 장갑 | https://polyhaven.com/a/fabric_leather_02 | Rob Tuytel | CC0 1.0 | 가능 | 512² × 3장 |
 | `photo/linen_*.webp` | 1인칭 소매, 토시 | https://polyhaven.com/a/rough_linen | Rico Cilliers, colormass | CC0 1.0 | 가능 | 512² × 3장 |
 | `photo/lacquer_*.webp` | 총의 옻칠 나무 | https://polyhaven.com/a/wood_table_001 | Dimitrios Savva, Rico Cilliers | CC0 1.0 | 가능 | 1024² × 3장 |
+| `photo/sky_storm.webp` | 비 갠 밤의 먹구름(위 반구). 밝기와 색을 밤으로 옮김 | https://polyhaven.com/a/overcast_soil_puresky | Jarod Guest, Sergej Majboroda | CC0 1.0 | 가능 | 4096×1024 |
 | `photo/sky.webp` | 낮 하늘(위 반구). 태양 원반은 눌러 지움 | https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky | Greg Zaal, Jarod Guest | CC0 1.0 | 가능 | 4096×1024 |
 
 가공은 `src/materials/photo/_prepare.py` 로 재생성할 수 있다(원본 SHA-256 앞 16자리는 `photo/manifest.js`). 색은 원본을 그대로 쓰지 않고
 평균색으로 나눈 무늬만 가져와 우리 목표 알베도를 곱한다(`src/materials/photo.js`). 합계 약 4.3 MB.
 
-1인칭 카빈과 손(`src/look/gun/carbine.bin`)은 `gun/_build.mjs` 가 코드로 만든 것이라 외부 소재가 없다. 삼각형: 총 약 12,000(상한 15,000 이내), 두 팔 약 12,000(팔 상한은 대장에 아직 없다).
+### 3D 모델 (시험 룩)
+
+| 파일 (`src/`) | 용도 | 출처(URL) | 저작자 | 라이선스 | 상업적 사용 | 삼각형(원본 → 사용) |
+|---|---|---|---|---|---|---|
+| `look/models/axe.glb` | 도끼 | https://polyhaven.com/a/wooden_axe | Ulan Cabanilla | CC0 1.0 | 가능 | 3,348 → 700 |
+| `look/models/basin.glb` | 놋대야 | https://polyhaven.com/a/brass_pot_02 | Rico Cilliers | CC0 1.0 | 가능 | 3,344 → 900 |
+| `look/models/basket.glb` | 대바구니 | https://polyhaven.com/a/wicker_basket_02 | Kuutti Siitonen | CC0 1.0 | 가능 | 17,850 → 5,200 |
+| `look/models/boulder.glb` | 큰 바위 | https://polyhaven.com/a/namaqualand_boulder_04 | Jenelle van Heerden | CC0 1.0 | 가능 | 59,066 → 1,500 |
+| `look/models/branches.glb` | 장작가지 | https://polyhaven.com/a/dry_branches_medium_01 | Rico Cilliers | CC0 1.0 | 가능 | 16,803 → 2,659 |
+| `look/models/bucket.glb` | 물통 | https://polyhaven.com/a/wooden_bucket_01 | James Ray Cock | CC0 1.0 | 가능 | 5,116 → 1,930 |
+| `look/models/bush.glb` | 담 밑 관목 | https://polyhaven.com/a/shrub_03 | Rico Cilliers | CC0 1.0 | 가능 | 8,287 → 4,800 |
+| `look/models/crock.glb` | 옹기 | https://polyhaven.com/a/ceramic_pot | Aron Łyczek | CC0 1.0 | 가능 | 3,592 → 1,500 |
+| `look/models/fern.glb` | 고사리 | https://polyhaven.com/a/fern_02 | Rico Cilliers, Rob Tuytel | CC0 1.0 | 가능 | 6,232 → 2,784 |
+| `look/models/log.glb` | 통나무 | https://polyhaven.com/a/dead_tree_trunk_02 | Jenelle van Heerden, Rico Cilliers | CC0 1.0 | 가능 | 83,128 → 1,298 |
+| `look/models/mossrock.glb` | 이끼 낀 돌 | https://polyhaven.com/a/rock_moss_set_01 | Kless Gyzen | CC0 1.0 | 가능 | 63,127 → 4,200 |
+| `look/models/shrub.glb` | 관목 | https://polyhaven.com/a/shrub_04 | Rico Cilliers | CC0 1.0 | 가능 | 27,327 → 2,161 |
+| `look/models/stump.glb` | 그루터기 | https://polyhaven.com/a/tree_stump_01 | Rob Tuytel | CC0 1.0 | 가능 | 41,046 → 1,599 |
+| `look/models/tub.glb` | 나무 자배기 | https://polyhaven.com/a/wooden_bucket_02 | James Ray Cock | CC0 1.0 | 가능 | 7,252 → 1,980 |
+| `look/models/weed.glb` | 풀 | https://polyhaven.com/a/weed_plant_02 | Rico Cilliers, Rob Tuytel | CC0 1.0 | 가능 | 11,116 → 3,597 |
+| `look/models/pine_a.webp`, `pine_n.webp` | 솔가지 무늬. 모델을 정사영으로 찍어 카드로 씀 | https://polyhaven.com/a/pine_sapling_small | Rico Cilliers, Rob Tuytel | CC0 1.0 | 가능 | 398,000 → 카드 |
+
+### 군졸과 글꼴 (시험 룩)
+
+| 파일 (`src/look/`) | 용도 | 출처(URL) | 저작자 | 라이선스 | 상업적 사용 | 비고 |
+|---|---|---|---|---|---|---|
+| `guard/guard.bin` 의 HEAD·HAIR, `guard/face_c.webp`, `face_n.webp`, `hair_c.webp` | 군졸 얼굴과 머리카락 | https://github.com/microsoft/Microsoft-Rocketbox (Male_Adult_09) | Microsoft | MIT | 가능(저작권 표시와 허가문 동봉 의무: `guard/LICENSE-Rocketbox.md`) | 군졸 하나 23,477 삼각형 가운데 얼굴·머리 2,876 |
+| `hud_font.woff2` | 화면 표시 글자 | https://github.com/google/fonts/tree/main/ofl/gowunbatang | The Gowun Batang Project Authors | SIL OFL 1.1 (`hud_font_OFL.txt` 동봉) | 가능(글꼴만 따로 파는 것은 불가) | 쓰는 글자만 추림, 10 kB |
+
+군졸의 옷(전립, 전복, 동달이 소매, 전대, 행전, 신)은 `guard/_build.mjs` 가 코드로 빚은 것이라 외부 소재가 없다.
+
+줄이기는 `look/models/_prepare.mjs`, 솔가지는 `_pine.mjs` 로 재생성한다. 모델은 전부 눈에만 보이고 충돌체가 없다.
+
+1인칭 카빈과 손(`src/look/gun/carbine.bin`)은 `gun/_build.mjs` 가 코드로 만든 것이라 외부 소재가 없다. 삼각형: 총 약 13,100(상한 15,000 이내), 두 팔 약 12,000(팔 상한은 대장에 아직 없다).

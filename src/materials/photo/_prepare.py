@@ -37,7 +37,8 @@ SETS = {
     'lacquer': ('wood_table_001', 1024, 1.5, None),
     'thatch':  ('thatch_roof_angled', 512, 0.9, None),
 }
-SKY = 'kloofendal_48d_partly_cloudy_puresky'
+# 룩의 때(mood)마다 하늘 하나: 맑은 낮, 비 갠 밤의 먹구름
+SKIES = {'sky': 'kloofendal_48d_partly_cloudy_puresky', 'sky_storm': 'overcast_soil_puresky'}
 
 
 def fetch(url, cache):
@@ -119,7 +120,8 @@ def read_hdr(p):
     return out[..., :3].astype(np.float32) * e[..., None]
 
 
-def sky(cache, man):
+def sky(cache, man, name, SKY):
+    info = json.loads(open(fetch(API.format(id=SKY), cache)).read())
     hdr = read_hdr(fetch(HDR.format(id=SKY), cache))
     h, w, _ = hdr.shape
     lum = hdr @ np.array([0.2126, 0.7152, 0.0722], np.float32)
@@ -136,8 +138,11 @@ def sky(cache, man):
     ehor = (up * sinw[:, None, None]).sum(axis=(0, 1))
     enc = np.sqrt(up / mx) * 255
     im = Image.fromarray(np.clip(enc + 0.5, 0, 255).astype(np.uint8))
-    im.save(os.path.join(HERE, 'sky.webp'), 'WEBP', quality=88, method=6)
-    man['sky'] = {'asset': SKY, 'url': f'https://polyhaven.com/a/{SKY}', 'max': mx, 'cap': cap,
+    im.save(os.path.join(HERE, f'{name}.webp'), 'WEBP', quality=92, method=6)
+    # 빛 굽기(look/gi/_bake.mjs)가 쓰는 거친 하늘 표: 고도 6 × 방위 24 칸의 평균 (부호화 단위 0..1)
+    tab = (up / mx)[: h // 2 // 6 * 6].reshape(6, h // 2 // 6, -1, 3).mean(axis=1)
+    tab = tab[:, : w // 24 * 24].reshape(6, 24, w // 24, 3).mean(axis=2)
+    man.setdefault('skies', {})[name] = {'authors': sorted(info.get('authors', {})), 'table': [[round(float(v), 4) for v in c] for row in tab for c in row], 'asset': SKY, 'url': f'https://polyhaven.com/a/{SKY}', 'max': mx, 'cap': cap,
                   'sunU': (ix + 0.5) / w, 'sunElevDeg': round(float(elev), 2),
                   'horizontalIrradiance': [round(float(v), 5) for v in ehor], 'width': w, 'height': h // 2}
 
@@ -176,8 +181,10 @@ def main():
             'sha256': {m: hashlib.sha256(open(p, 'rb').read()).hexdigest()[:16] for m, p in paths.items()},
         }
         print(name, pid, man['sets'][name]['meanLinear'], man['sets'][name]['authors'])
-    if not a.only or 'sky' in a.only.split(','):
-        sky(a.cache, man); print('sky', man['sky'])
+    for name, pid in SKIES.items():
+        if not a.only or name in a.only.split(','):
+            sky(a.cache, man, name, pid); print(name, {k: v for k, v in man['skies'][name].items() if k != 'table'})
+    man.pop('sky', None)
     with open(mp, 'w') as f:  # 브라우저가 바로 import 하도록 JS 로 쓴다
         f.write('// _prepare.py 가 만든 파일. 직접 고치지 않는다\nexport default ' + json.dumps(man, ensure_ascii=False, indent=1, default=float) + ';\n')
 
