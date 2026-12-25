@@ -90,9 +90,10 @@ export const TRIAL1 = Object.freeze({
   /** 빛이 해에 묶여 구워져 있으므로, 이 룩에서는 샷의 해·하늘빛·안개·등불을 때(mood) 값으로 바꿔 건다. ?mood=day | night */
   moods: {
     // 늦은 오후: 서쪽에서 비스듬히 드는 해. 벽마다 볕과 그늘이 갈린다
+    // 발주자 참고 화면(2026-12-25, 사진 재질의 차분한 골목)에 맞춰 채도와 대비를 낮췄다
     day: {
-      sun: { elev: 36, azim: 224, intensity: 4.6 }, sunColor: [1.0, 0.83, 0.62], hemi: 0.55, lantern: 0, fog: { density: 0.0008 },
-      grade: { contrast: 1.40, pivot: 0.40, saturation: 1.16, shadowDesat: 0.95, splitAmount: 0.035 },
+      sun: { elev: 36, azim: 224, intensity: 4.3 }, sunColor: [1.0, 0.90, 0.76], hemi: 0.55, lantern: 0, fog: { density: 0.0008 },
+      grade: { contrast: 1.24, pivot: 0.42, saturation: 0.84, shadowDesat: 0.85, splitAmount: 0.03 },
       lamp: { lit: false, emissive: 0.10 }, wet: 0, nacre: 0.25, gunFill: 1.15,
       sky: {
         file: 'sky',

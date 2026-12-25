@@ -126,7 +126,7 @@
 
 | 파일 (`src/look/`) | 용도 | 출처(URL) | 저작자 | 라이선스 | 상업적 사용 | 비고 |
 |---|---|---|---|---|---|---|
-| `guard/guard.bin` 의 HEAD·HAIR, `guard/face_c.webp`, `face_n.webp`, `hair_c.webp` | 군졸 얼굴과 머리카락 | https://github.com/microsoft/Microsoft-Rocketbox (Male_Adult_09) | Microsoft | MIT | 가능(저작권 표시와 허가문 동봉 의무: `guard/LICENSE-Rocketbox.md`) | 군졸 하나 23,477 삼각형 가운데 얼굴·머리 2,876 |
+| `guard/guard.bin` 의 HEAD·HAIR, `guard/face_c.webp`, `face_n.webp`, `hair_c.webp` | 군졸 얼굴과 머리카락 | https://github.com/microsoft/Microsoft-Rocketbox (Male_Adult_09) | Microsoft | MIT | 가능(저작권 표시와 허가문 동봉 의무: `guard/LICENSE-Rocketbox.md`) | 군졸 하나 45,375 삼각형 가운데 얼굴·머리 3,336 |
 | `hud_font.woff2` | 화면 표시 글자 | https://github.com/google/fonts/tree/main/ofl/gowunbatang | The Gowun Batang Project Authors | SIL OFL 1.1 (`hud_font_OFL.txt` 동봉) | 가능(글꼴만 따로 파는 것은 불가) | 쓰는 글자만 추림, 10 kB |
 
 군졸의 옷(전립, 전복, 동달이 소매, 전대, 행전, 신)은 `guard/_build.mjs` 가 코드로 빚은 것이라 외부 소재가 없다.
