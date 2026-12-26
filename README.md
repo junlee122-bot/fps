@@ -1,3 +1,5 @@
+> **지금 상태와 이어서 하는 방법은 [docs/HANDOFF-ASTRA.md](docs/HANDOFF-ASTRA.md) 에 있다** (2026-12-26). 아래는 초기 단계(P2)의 보고 기록이다.
+
 # JOSEON-CQB — P2B 보고 (P2A 이하 보고는 하단에 보존)
 
 P2B-BRIEF §10 형식. 수치는 게이트 출력(`tmp/gate/p2b_*.json`) 기준.

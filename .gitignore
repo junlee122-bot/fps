@@ -1,8 +1,8 @@
 # dependencies
 node_modules/
 
-# harness output — baseline PNGs are machine-specific generated artifacts,
-# and the "no art assets in repo" rule forbids committing images (CONTRACT-NOTES A3)
+# harness output — baseline PNGs are machine-specific generated artifacts (CONTRACT-NOTES A3).
+# 소재 그림은 이제 넣어도 된다(발주자 승인 2026-12-25, docs/ASSET-LICENSES.md). 아래는 도구가 만드는 결과물이라 뺀다.
 baseline/
 current/
 tmp/

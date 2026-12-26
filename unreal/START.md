@@ -21,15 +21,15 @@ PowerShell 에 한 줄씩 넣는다. 경로에 한글이나 빈칸이 없어야 
 git clone -b look/trial1 https://github.com/junlee122-bot/fps C:\joseon
 cd C:\joseon
 npm ci
-cd unreal\JoseonCQB
-claude
 ```
 
-## 3. Claude Code 에 이렇게 말한다
+## 3. AI 도구에 이렇게 말한다
 
-> CLAUDE.md 와 ../START.md 를 읽고 언리얼 시험판을 빌드해서 띄워 줘.
+아스트라든 Claude Code 든 `C:\joseon\unreal\JoseonCQB` 폴더를 열고 아래 문장을 넣는다.
 
-나머지(소재 받기, 빌드, 맵 만들기)는 Claude Code 가 한다. 손으로 하려면 `CLAUDE.md` 의 순서를 따르면 된다.
+> AGENTS.md 와 ../START.md 를 읽고 언리얼 시험판을 빌드해서 띄워 줘.
+
+나머지(소재 받기, 빌드, 맵 만들기)는 AI 도구가 한다. 손으로 하려면 `AGENTS.md` 의 순서를 따르면 된다. 아스트라를 처음 연결하는 방법은 `docs/HANDOFF-ASTRA.md` 1번에 있다.
 
 ## 4. 조작
 
